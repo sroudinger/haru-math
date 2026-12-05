@@ -31,43 +31,14 @@ data class ExerciseAttempt(
      * Evalúa una respuesta cruda contra la esperada y las alternativas aceptadas.
      * Soporta equivalencia de fracciones (`2/4` equivale a `1/2`).
      */
-    fun evaluateStudentResponse(rawAnswer: String): Boolean {
-        val candidate = normalize(rawAnswer)
-        if (candidate.isBlank()) return false
-        val accepted = buildSet {
-            add(expectedAnswer)
-            addAll(acceptedAnswers)
-        }
-        return accepted.any { answer ->
-            val expected = normalize(answer)
-            candidate == expected || fractionsEquivalent(candidate, expected)
-        }
-    }
+    fun evaluateStudentResponse(rawAnswer: String): Boolean =
+        AnswerMatcher.matches(rawAnswer, expectedAnswer, acceptedAnswers)
 
     companion object {
-        fun normalize(raw: String): String = raw
-            .trim()
-            .lowercase()
-            .replace('−', '-')
-            .replace('×', 'x')
-            .replace('÷', '/')
-            .replace(" ", "")
-            .replace(',', '.')
+        fun normalize(raw: String): String = AnswerMatcher.normalize(raw)
 
         /** `2/4` y `1/2` representan la misma cantidad. */
-        fun fractionsEquivalent(a: String, b: String): Boolean {
-            val left = parseFraction(a) ?: return false
-            val right = parseFraction(b) ?: return false
-            return left.first * right.second == right.first * left.second
-        }
-
-        private fun parseFraction(value: String): Pair<Long, Long>? {
-            val parts = value.split('/')
-            if (parts.size != 2) return null
-            val numerator = parts[0].toLongOrNull() ?: return null
-            val denominator = parts[1].toLongOrNull() ?: return null
-            if (denominator == 0L) return null
-            return numerator to denominator
-        }
+        fun fractionsEquivalent(a: String, b: String): Boolean =
+            AnswerMatcher.fractionsEquivalent(a, b)
     }
 }

@@ -112,6 +112,7 @@ fun LevelMapScreen(
                             number = viewModel.globalNumber(node.id),
                             unitColor = Color(unit.theme.bannerArgb),
                             state = visualState,
+                            masteryPercent = viewModel.masteryPercent(node),
                             modifier = Modifier.offset(x = shift),
                             onClick = {
                                 if (visualState != NodeVisualState.LOCKED) onNodeClick(node)
@@ -196,6 +197,7 @@ private fun NodeRow(
     number: Int,
     unitColor: Color,
     state: NodeVisualState,
+    masteryPercent: Int?,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
@@ -208,7 +210,7 @@ private fun NodeRow(
     Box(
         modifier
             .fillMaxWidth()
-            .height(108.dp)
+            .height(124.dp)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -303,7 +305,21 @@ private fun NodeRow(
             fontWeight = FontWeight.Bold,
             color = if (state == NodeVisualState.LOCKED) Color(0xFF999999) else Color(0xFF555555),
             textAlign = TextAlign.Center,
-            modifier = Modifier.offset(y = 48.dp),
+            modifier = Modifier.offset(y = 44.dp),
         )
+        if (masteryPercent != null) {
+            Text(
+                "Dominio $masteryPercent%",
+                fontSize = 10.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = if (masteryPercent >= 75) Color(0xFF46A302) else Color(0xFFB07700),
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .offset(y = 62.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(Color.White.copy(alpha = 0.75f))
+                    .padding(horizontal = 6.dp, vertical = 1.dp),
+            )
+        }
     }
 }

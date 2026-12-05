@@ -8,10 +8,18 @@ data class TemplateVariable(
     val name: String,
     val min: Int,
     val max: Int,
+    /**
+     * Expresión que deriva el valor de otras variables (`sum = a + b`).
+     * Si es null, el generador elige un valor dentro de [min]..[max].
+     */
+    val expression: String? = null,
 ) {
     init {
         require(name.isNotBlank()) { "El nombre de la variable es obligatorio." }
         require(min <= max) { "El rango de $name es inválido: $min..$max." }
+        require(expression == null || expression.isNotBlank()) {
+            "La expresión de $name no puede estar vacía."
+        }
     }
 }
 

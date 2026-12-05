@@ -1,5 +1,7 @@
 package com.haru.math.domain.tutor
 
+import com.haru.math.domain.model.FramingMode
+
 /** Entrada de voz del niño. La implementación por defecto no necesita Vosk ni GMS. */
 interface SpeechInput {
     val available: Boolean
@@ -37,4 +39,5 @@ interface AvatarController {
     fun setMouthAmplitude(value: Float)
     fun setEyeTarget(x: Float, y: Float)
     fun setListening(active: Boolean)
+    fun setFraming(mode: FramingMode?)
 }

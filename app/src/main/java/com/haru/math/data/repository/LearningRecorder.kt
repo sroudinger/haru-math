@@ -5,6 +5,9 @@ import com.haru.math.domain.math.Exercise
 import com.haru.math.domain.model.ExerciseAttempt
 import com.haru.math.domain.model.LessonSession
 import com.haru.math.domain.model.Student
+import com.haru.math.domain.model.TopicMastery
+import com.haru.math.domain.progress.LearningIdentity
+import com.haru.math.domain.progress.TopicKeys
 import com.haru.math.domain.repository.ExerciseAttemptRepository
 import com.haru.math.domain.repository.LessonSessionRepository
 import com.haru.math.domain.repository.StudentRepository
@@ -47,23 +50,23 @@ class LearningRecorder(
         pendingTotal = exercisesTotal
         scope.launch {
             mutex.withLock {
-                val current = activeSession
-                if (current == null ||
-                    current.unitId != levelId.unit ||
-                    current.levelNumber != levelId.level
-                ) {
-                    activeSession = null
-                }
+                // Cada entrada al nivel abre una sesión nueva, aunque la anterior
+                // ya estuviera completa: así el historial no mezcla partidas.
+                activeSession = null
             }
         }
     }
 
-    /** Registra el intento actual sin bloquear la UI. */
+    /**
+     * Registra el intento actual sin bloquear la UI. [onMastery] recibe el dominio
+     * actualizado del tema para que el avatar decida empatía y encuadre.
+     */
     fun recordAttempt(
         exercise: Exercise,
         givenAnswer: String,
         correct: Boolean,
         diagnosis: String,
+        onMastery: (TopicMastery) -> Unit = {},
     ) {
         scope.launch {
             mutex.withLock {
@@ -84,7 +87,8 @@ class LearningRecorder(
                     createdAt = clock(),
                     acceptedAnswers = exercise.acceptedAnswers,
                 )
-                attempts.recordAndUpdateMastery(attempt)
+                val mastery = attempts.recordAndUpdateMastery(attempt)
+                onMastery(mastery)
             }
         }
     }
@@ -93,10 +97,8 @@ class LearningRecorder(
     fun completeLevel(levelId: LevelId) {
         scope.launch {
             mutex.withLock {
-                val session = activeSession ?: return@withLock
-                if (session.unitId != levelId.unit || session.levelNumber != levelId.level) {
-                    return@withLock
-                }
+                val student = ensureStudentLocked()
+                val session = ensureSessionLocked(student, levelId)
                 sessions.complete(
                     sessionId = session.id,
                     at = clock(),
@@ -114,7 +116,7 @@ class LearningRecorder(
         val existing = activeStudentId?.let { students.findById(it) }
         val resolved = existing?.copy(displayName = name, age = age)
             ?: Student(
-                id = DEFAULT_STUDENT_ID,
+                id = LearningIdentity.LOCAL_STUDENT_ID,
                 displayName = name,
                 age = age,
                 createdAt = clock(),
@@ -145,10 +147,9 @@ class LearningRecorder(
     }
 
     private fun topicFor(exercise: Exercise): String =
-        "u${exercise.levelId.unit}-${exercise.operation.name.lowercase()}"
+        TopicKeys.forLevel(exercise.levelId, exercise.operation)
 
     private companion object {
-        const val DEFAULT_STUDENT_ID = "local-student"
         const val DEFAULT_NAME = "Haru"
         const val DEFAULT_AGE = 6
         const val MIN_AGE = 3

@@ -661,7 +661,8 @@
         {
           "name": "next",
           "min": 2,
-          "max": 9
+          "max": 9,
+          "expression": "a + 1"
         }
       ],
       "tags": [
@@ -688,17 +689,20 @@
         {
           "name": "b",
           "min": 1,
-          "max": 6
+          "max": 6,
+          "expression": "a + 1"
         },
         {
           "name": "c",
           "min": 3,
-          "max": 8
+          "max": 8,
+          "expression": "a + 3"
         },
         {
           "name": "missing",
           "min": 2,
-          "max": 7
+          "max": 7,
+          "expression": "a + 2"
         }
       ],
       "tags": [
@@ -772,7 +776,8 @@
         {
           "name": "plusTen",
           "min": 10,
-          "max": 100
+          "max": 100,
+          "expression": "a + 10"
         }
       ],
       "tags": [
@@ -799,12 +804,14 @@
         {
           "name": "tens",
           "min": 1,
-          "max": 1
+          "max": 1,
+          "expression": "n / 10"
         },
         {
           "name": "units",
           "min": 0,
-          "max": 9
+          "max": 9,
+          "expression": "n - tens * 10"
         }
       ],
       "tags": [
@@ -858,7 +865,8 @@
         {
           "name": "sum",
           "min": 0,
-          "max": 10
+          "max": 10,
+          "expression": "a + b"
         }
       ],
       "tags": [
@@ -889,7 +897,8 @@
         {
           "name": "sum",
           "min": 0,
-          "max": 10
+          "max": 10,
+          "expression": "a + b"
         }
       ],
       "tags": [
@@ -916,7 +925,8 @@
         {
           "name": "missing",
           "min": 1,
-          "max": 9
+          "max": 9,
+          "expression": "10 - a"
         }
       ],
       "tags": [
@@ -942,12 +952,14 @@
         {
           "name": "b",
           "min": 1,
-          "max": 9
+          "max": 9,
+          "expression": "10 - a"
         },
         {
           "name": "ten",
           "min": 10,
-          "max": 10
+          "max": 10,
+          "expression": "a + b"
         }
       ],
       "tags": [
@@ -978,7 +990,8 @@
         {
           "name": "sum",
           "min": 2,
-          "max": 18
+          "max": 18,
+          "expression": "a + b"
         }
       ],
       "tags": [
@@ -1009,7 +1022,8 @@
         {
           "name": "sum",
           "min": 2,
-          "max": 18
+          "max": 18,
+          "expression": "a + b"
         }
       ],
       "tags": [
@@ -1040,7 +1054,8 @@
         {
           "name": "sum",
           "min": 20,
-          "max": 180
+          "max": 180,
+          "expression": "a + b"
         }
       ],
       "tags": [
@@ -1072,7 +1087,8 @@
         {
           "name": "sum",
           "min": 20,
-          "max": 88
+          "max": 88,
+          "expression": "a + b"
         }
       ],
       "tags": [
@@ -1104,7 +1120,8 @@
         {
           "name": "sum",
           "min": 12,
-          "max": 38
+          "max": 38,
+          "expression": "a + b"
         }
       ],
       "tags": [
@@ -1141,7 +1158,8 @@
         {
           "name": "sum",
           "min": 3,
-          "max": 27
+          "max": 27,
+          "expression": "a + b + c"
         }
       ],
       "tags": [
@@ -1173,7 +1191,8 @@
         {
           "name": "diff",
           "min": 0,
-          "max": 5
+          "max": 5,
+          "expression": "a - b"
         }
       ],
       "tags": [
@@ -1205,7 +1224,8 @@
         {
           "name": "diff",
           "min": 0,
-          "max": 5
+          "max": 5,
+          "expression": "a - b"
         }
       ],
       "tags": [
@@ -1237,7 +1257,8 @@
         {
           "name": "diff",
           "min": 0,
-          "max": 10
+          "max": 10,
+          "expression": "a - b"
         }
       ],
       "tags": [
@@ -1269,7 +1290,8 @@
         {
           "name": "missing",
           "min": 1,
-          "max": 10
+          "max": 10,
+          "expression": "a - diff"
         }
       ],
       "tags": [
@@ -1301,7 +1323,8 @@
         {
           "name": "a",
           "min": 1,
-          "max": 10
+          "max": 10,
+          "expression": "diff + b"
         }
       ],
       "tags": [
@@ -1333,7 +1356,8 @@
         {
           "name": "diff",
           "min": 0,
-          "max": 80
+          "max": 80,
+          "expression": "a - b"
         }
       ],
       "tags": [
@@ -1365,7 +1389,8 @@
         {
           "name": "negative",
           "min": -9,
-          "max": 8
+          "max": 8,
+          "expression": "a - b"
         }
       ],
       "tags": [
@@ -1397,7 +1422,8 @@
         {
           "name": "diff",
           "min": 10,
-          "max": 89
+          "max": 89,
+          "expression": "a - b"
         }
       ],
       "tags": [
@@ -1429,7 +1455,8 @@
         {
           "name": "diff",
           "min": -19,
-          "max": 19
+          "max": 19,
+          "expression": "a - b"
         }
       ],
       "tags": [
@@ -1461,7 +1488,8 @@
         {
           "name": "diff",
           "min": -19,
-          "max": 19
+          "max": 19,
+          "expression": "a - b"
         }
       ],
       "tags": [
@@ -1493,7 +1521,8 @@
         {
           "name": "product",
           "min": 4,
-          "max": 25
+          "max": 25,
+          "expression": "groups * per"
         }
       ],
       "tags": [
@@ -1515,7 +1544,8 @@
         {
           "name": "groups",
           "min": 2,
-          "max": 5
+          "max": 5,
+          "expression": "3"
         },
         {
           "name": "per",
@@ -1525,7 +1555,8 @@
         {
           "name": "product",
           "min": 4,
-          "max": 25
+          "max": 25,
+          "expression": "groups * per"
         }
       ],
       "tags": [
@@ -1552,7 +1583,8 @@
         {
           "name": "product",
           "min": 2,
-          "max": 18
+          "max": 18,
+          "expression": "a * 2"
         }
       ],
       "tags": [
@@ -1578,7 +1610,8 @@
         {
           "name": "product",
           "min": 5,
-          "max": 45
+          "max": 45,
+          "expression": "a * 5"
         }
       ],
       "tags": [
@@ -1604,7 +1637,8 @@
         {
           "name": "product",
           "min": 10,
-          "max": 90
+          "max": 90,
+          "expression": "a * 10"
         }
       ],
       "tags": [
@@ -1635,7 +1669,8 @@
         {
           "name": "product",
           "min": 1,
-          "max": 81
+          "max": 81,
+          "expression": "rows * cols"
         }
       ],
       "tags": [
@@ -1662,7 +1697,8 @@
         {
           "name": "product",
           "min": 2,
-          "max": 18
+          "max": 18,
+          "expression": "a * 2"
         }
       ],
       "tags": [
@@ -1694,7 +1730,8 @@
         {
           "name": "product",
           "min": 1,
-          "max": 81
+          "max": 81,
+          "expression": "a * b"
         }
       ],
       "tags": [
@@ -1725,7 +1762,8 @@
         {
           "name": "product",
           "min": 1,
-          "max": 81
+          "max": 81,
+          "expression": "a * b"
         }
       ],
       "tags": [
@@ -1762,7 +1800,8 @@
         {
           "name": "product",
           "min": 1,
-          "max": 125
+          "max": 125,
+          "expression": "a * b * c"
         }
       ],
       "tags": [
@@ -1794,7 +1833,8 @@
         {
           "name": "share",
           "min": 1,
-          "max": 10
+          "max": 10,
+          "expression": "total / groups"
         }
       ],
       "tags": [
@@ -1826,7 +1866,8 @@
         {
           "name": "quotient",
           "min": 1,
-          "max": 10
+          "max": 10,
+          "expression": "total / divisor"
         }
       ],
       "tags": [
@@ -1857,7 +1898,8 @@
         {
           "name": "quotient",
           "min": 1,
-          "max": 15
+          "max": 15,
+          "expression": "total / divisor"
         }
       ],
       "tags": [
@@ -1889,7 +1931,8 @@
         {
           "name": "total",
           "min": 2,
-          "max": 60
+          "max": 60,
+          "expression": "quotient * divisor"
         }
       ],
       "tags": [
@@ -2022,7 +2065,8 @@
         {
           "name": "part",
           "min": 1,
-          "max": 15
+          "max": 15,
+          "expression": "total * 3 / 4"
         }
       ],
       "tags": [
@@ -2054,7 +2098,8 @@
         {
           "name": "quotient",
           "min": 1,
-          "max": 15
+          "max": 15,
+          "expression": "total / divisor"
         }
       ],
       "tags": [

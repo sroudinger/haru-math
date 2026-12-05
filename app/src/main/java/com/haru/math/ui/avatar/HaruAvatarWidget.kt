@@ -36,6 +36,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.haru.math.data.avatar.AvatarAssetDiscovery
 import com.haru.math.data.avatar.AvatarAssetRepository
 import com.haru.math.data.avatar.CubismAvatarHost
+import com.haru.math.domain.model.FramingMode
 import com.haru.math.graphics.HaruBlue
 import com.haru.math.graphics.HaruCoral
 import com.haru.math.graphics.HaruGreen
@@ -68,10 +69,13 @@ fun HaruAvatarWidget(
     avatarZoom: Float = 1f,
     avatarTranslationX: Dp = 0.dp,
     avatarTranslationY: Dp = (-4).dp,
+    /** Encuadre pedagógico actual (PLAYFUL/ENCOURAGING/DIRECT). */
+    framingMode: com.haru.math.domain.model.FramingMode? = null,
 ) {
     val emotion by controller.emotion.collectAsState()
     val amplitude by controller.mouthAmplitude.collectAsState()
     val gaze by controller.eyeTarget.collectAsState()
+    val framing = framingMode
 
     val aiController = remember { AIAvatarController() }
     val assets = rememberHaruAvatarAssets()
@@ -84,6 +88,35 @@ fun HaruAvatarWidget(
         pcmMouth = pcmMouth,
         syntheticAmplitude = amplitude,
     )
+
+    // Sincroniza encuadre pedagógico al controlador de animación
+    LaunchedEffect(framing) {
+        aiController.setFraming(framing)
+    }
+    // Evita problemas de inferencia de tipo cross-file: usa estados separados.
+    var framingZoom by remember { mutableStateOf(1f) }
+    var framingTranslationX by remember { mutableStateOf(0f) }
+    var framingTranslationY by remember { mutableStateOf(-4f) }
+    LaunchedEffect(framing) {
+        framingZoom = when (framing) {
+            FramingMode.PLAYFUL -> 1.05f
+            FramingMode.ENCOURAGING -> 1.0f
+            FramingMode.DIRECT -> 0.95f
+            else -> 1f
+        }
+        framingTranslationX = when (framing) {
+            FramingMode.PLAYFUL -> (-2f)
+            FramingMode.ENCOURAGING -> 0f
+            FramingMode.DIRECT -> 4f
+            else -> 0f
+        }
+        framingTranslationY = when (framing) {
+            FramingMode.PLAYFUL -> (-6f)
+            FramingMode.ENCOURAGING -> (-4f)
+            FramingMode.DIRECT -> (-2f)
+            else -> (-4f)
+        }
+    }
 
     // Solo rearmamos la pose cuando cambia la intención, no en cada frame.
     LaunchedEffect(aiTarget.emotion, aiTarget.gesture) {
@@ -155,10 +188,10 @@ fun HaruAvatarWidget(
                     modifier = Modifier
                         .matchParentSize()
                         .graphicsLayer {
-                            scaleX = avatarZoom
-                            scaleY = avatarZoom
-                            translationX = avatarTranslationX.toPx()
-                            translationY = avatarTranslationY.toPx()
+                            scaleX = avatarZoom * framingZoom
+                            scaleY = avatarZoom * framingZoom
+                            translationX = (avatarTranslationX.toPx() + framingTranslationX)
+                            translationY = (avatarTranslationY.toPx() + framingTranslationY)
                         },
                     onAvatarTapped = onAvatarTapped,
                 )

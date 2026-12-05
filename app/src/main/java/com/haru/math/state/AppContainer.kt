@@ -7,6 +7,7 @@ import com.haru.math.BuildConfig
 import com.haru.math.data.local.HaruDatabase
 import com.haru.math.data.local.seed.CurriculumSeeder
 import com.haru.math.data.repository.LearningRecorder
+import com.haru.math.data.repository.OfflinePedagogyRepository
 import com.haru.math.data.repository.RoomCurriculumCatalogRepository
 import com.haru.math.data.repository.RoomExerciseAttemptRepository
 import com.haru.math.data.repository.RoomHaruReactionRepository
@@ -22,7 +23,7 @@ import com.haru.math.data.voice.VoskVoiceListener
 import com.haru.math.domain.curriculum.CurriculumRepository
 import com.haru.math.domain.lab.LabNarrator
 import com.haru.math.domain.math.MathEvaluationEngine
-import com.haru.math.domain.progress.InMemoryProgressRepository
+import com.haru.math.domain.progress.LearningIdentity
 import com.haru.math.domain.tutor.HaruEmotion
 import com.haru.math.domain.tutor.HaruPromptBuilder
 import com.haru.math.domain.tutor.TutorContext
@@ -61,7 +62,11 @@ class AppContainer(context: Context) {
         templateDao = database.exerciseTemplateDao(),
     )
 
-    val progress = InMemoryProgressRepository()
+    val progress = OfflinePedagogyRepository(
+        sessionDao = database.lessonSessionDao(),
+        studentId = LearningIdentity.LOCAL_STUDENT_ID,
+        scope = appScope,
+    )
     val curriculum = CurriculumRepository(progress, settings.isDeveloperUnlockEnabled)
     val math = MathEvaluationEngine()
     val labNarrator = LabNarrator()
@@ -109,7 +114,13 @@ class AppContainer(context: Context) {
         avatar = avatarController,
         voiceError = voiceError,
     )
-    val mapViewModel = MapViewModel(curriculum, progress, settings.isDeveloperUnlockEnabled)
+    val mapViewModel = MapViewModel(
+        curriculum = curriculum,
+        progress = progress,
+        mastery = topicMasteryRepository,
+        studentId = LearningIdentity.LOCAL_STUDENT_ID,
+        developerUnlock = settings.isDeveloperUnlockEnabled,
+    )
     val learningRecorder = LearningRecorder(
         students = studentRepository,
         sessions = lessonSessionRepository,

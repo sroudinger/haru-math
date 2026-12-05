@@ -2,9 +2,12 @@ package com.haru.math.ui.avatar
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.haru.math.domain.model.FramingMode
 import com.haru.math.state.AvatarControllerImpl
 
 /**
@@ -24,6 +27,7 @@ fun HaruAvatarCornerWidget(
     avatarTranslationX: Dp = 0.dp,
     avatarTranslationY: Dp = (-4).dp,
 ) {
+    val framingMode: FramingMode? by controller.framing.collectAsState()
     HaruAvatarWidget(
         controller = controller,
         interactionState = interactionState,
@@ -34,5 +38,6 @@ fun HaruAvatarCornerWidget(
         avatarZoom = avatarZoom,
         avatarTranslationX = avatarTranslationX,
         avatarTranslationY = avatarTranslationY,
+        framingMode = framingMode,
     )
 }

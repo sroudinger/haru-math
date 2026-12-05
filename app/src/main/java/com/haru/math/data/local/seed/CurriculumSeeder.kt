@@ -165,6 +165,7 @@ private data class TemplateVariableSeedDto(
     val name: String,
     val min: Int,
     val max: Int,
+    val expression: String? = null,
 )
 
 @Serializable

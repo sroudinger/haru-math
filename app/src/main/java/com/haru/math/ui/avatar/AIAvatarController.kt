@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import com.haru.math.domain.model.FramingMode
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
@@ -14,6 +15,15 @@ import kotlin.random.Random
 enum class AvatarEmotion { NEUTRAL, HAPPY, THINKING, EXPLAINING, SURPRISED }
 
 enum class EnergeticGesture { POINT_BOARD, CELEBRATE, WAVE }
+
+/** Encuadre pedagógico actual para ajustar la cámara y la gesticulación. */
+@Stable
+data class FramingState(
+    var mode: FramingMode? = null,
+    var zoom: Float = 1f,
+    var translationX: Float = 0f,
+    var translationY: Float = 0f,
+)
 
 /** Resorte amortiguado 1D (Hooke). */
 class Spring1D(
@@ -48,6 +58,13 @@ class AIAvatarController {
 
     private val _emotion = mutableStateOf(AvatarEmotion.NEUTRAL)
     val emotion: AvatarEmotion get() = _emotion.value
+
+    private val _framing = mutableStateOf(FramingState())
+    val framing: FramingState get() = _framing.value
+
+    fun setFraming(mode: FramingMode?) {
+        _framing.value = _framing.value.copy(mode = mode)
+    }
 
     // --- Salidas animadas (renderer) ---
     var breathOffsetY by mutableFloatStateOf(0f); private set

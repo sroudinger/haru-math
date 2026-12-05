@@ -31,6 +31,9 @@ interface LessonSessionDao {
     @Query("DELETE FROM lesson_sessions WHERE id = :id")
     suspend fun deleteById(id: String): Int
 
+    @Query("DELETE FROM lesson_sessions WHERE student_id = :studentId")
+    suspend fun deleteForStudent(studentId: String): Int
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertSession(session: LessonSessionEntity)
 

@@ -23,6 +23,7 @@ private data class TemplateVariableDto(
     val name: String,
     val min: Int,
     val max: Int,
+    val expression: String? = null,
 )
 
 fun MathFormulaWithSteps.toDomain(): MathFormula = MathFormula(
@@ -130,11 +131,11 @@ private fun decodeVariables(raw: String): List<TemplateVariable> {
     if (raw.isBlank()) return emptyList()
     return runCatching {
         variablesJson.decodeFromString<List<TemplateVariableDto>>(raw)
-            .map { TemplateVariable(it.name, it.min, it.max) }
+            .map { TemplateVariable(it.name, it.min, it.max, it.expression) }
     }.getOrDefault(emptyList())
 }
 
 private fun encodeVariables(variables: List<TemplateVariable>): String =
     variablesJson.encodeToString(
-        variables.map { TemplateVariableDto(it.name, it.min, it.max) },
+        variables.map { TemplateVariableDto(it.name, it.min, it.max, it.expression) },
     )

@@ -1,5 +1,6 @@
 package com.haru.math.state
 
+import com.haru.math.domain.model.FramingMode
 import com.haru.math.domain.tutor.AvatarController
 import com.haru.math.domain.tutor.HaruEmotion
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,6 +21,9 @@ class AvatarControllerImpl : AvatarController {
     private val _listening = MutableStateFlow(false)
     val listening: StateFlow<Boolean> = _listening
 
+    private val _framing = MutableStateFlow<FramingMode?>(null)
+    val framing: StateFlow<FramingMode?> = _framing
+
     override fun setEmotion(emotion: HaruEmotion) {
         _emotion.value = emotion
     }
@@ -34,5 +38,9 @@ class AvatarControllerImpl : AvatarController {
 
     override fun setListening(active: Boolean) {
         _listening.value = active
+    }
+
+    override fun setFraming(mode: FramingMode?) {
+        _framing.value = mode
     }
 }

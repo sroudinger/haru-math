@@ -7,15 +7,26 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.haru.math.domain.curriculum.CurriculumRepository
+import com.haru.math.domain.curriculum.CurriculumSpeechCatalog
 import com.haru.math.domain.curriculum.LevelId
+import com.haru.math.domain.curriculum.LevelSpec
 import com.haru.math.domain.curriculum.NodeType
+import com.haru.math.domain.math.CatalogExerciseFactory
 import com.haru.math.domain.math.EvaluationResult
+import com.haru.math.domain.math.ErrorDiagnosis
 import com.haru.math.domain.math.Exercise
 import com.haru.math.domain.math.MathEvaluationEngine
 import com.haru.math.domain.math.VisualKind
 import com.haru.math.BuildConfig
 import com.haru.math.data.repository.LearningRecorder
+import com.haru.math.domain.model.AnswerMatcher
+import com.haru.math.domain.model.ExerciseTemplate
+import com.haru.math.domain.model.FormulaStep
+import com.haru.math.domain.model.FramingMode
+import com.haru.math.domain.model.MathFormula
+import com.haru.math.domain.model.TopicMastery
 import com.haru.math.domain.progress.ProgressRepository
+import com.haru.math.domain.repository.CurriculumCatalogRepository
 import com.haru.math.domain.tutor.AvatarController
 import com.haru.math.domain.tutor.HaruEmotion
 import com.haru.math.domain.tutor.HaruPromptBuilder
@@ -56,6 +67,12 @@ data class ExerciseUiState(
     val numerator: String = "",
     val denominator: String = "",
     val signNegative: Boolean = false,
+    /** Fórmula del catálogo sembrado que acompaña al nivel. */
+    val formulaTitle: String = "",
+    val formulaSteps: List<FormulaStep> = emptyList(),
+    /** Encuadre decidido por el dominio a partir del dominio real del tema. */
+    val framingMode: FramingMode? = null,
+    val empathyActive: Boolean = false,
 )
 
 class ExerciseViewModel(
@@ -69,6 +86,10 @@ class ExerciseViewModel(
     private val recognizer: InkRecognizer = TemplateInkRecognizer(),
     private val promptBuilder: HaruPromptBuilder = HaruPromptBuilder(),
     private val learningRecorder: LearningRecorder? = null,
+    private val catalog: CurriculumCatalogRepository? = null,
+    private val catalogFactory: CatalogExerciseFactory = CatalogExerciseFactory(),
+    private val speechCatalog: CurriculumSpeechCatalog = CurriculumSpeechCatalog(),
+    private val studentAge: () -> Int = { 6 },
 ) : ViewModel() {
 
     var state by mutableStateOf(ExerciseUiState())
@@ -79,6 +100,8 @@ class ExerciseViewModel(
     private var welcomeFallbackJob: Job? = null
     private var strategicTipJob: Job? = null
     private var tipShownFor: String? = null
+    private var catalogTemplates: List<ExerciseTemplate> = emptyList()
+    private var catalogFormula: MathFormula? = null
 
     /** Único punto de salida de voz: sincroniza siempre la tarjeta "Haru te dice". */
     private fun speak(text: String, emotion: HaruEmotion, onDone: () -> Unit = {}) {
@@ -180,6 +203,8 @@ class ExerciseViewModel(
         welcomeFallbackJob?.cancel()
         strategicTipJob?.cancel()
         tipShownFor = null
+        catalogTemplates = emptyList()
+        catalogFormula = null
         val exercise = math.generate(spec, 0)
         state = ExerciseUiState(
             exercise = exercise,
@@ -189,9 +214,81 @@ class ExerciseViewModel(
             stageActionPrompt = exercise.pedagogy.stageActionPrompt,
         )
         avatar.setEmotion(HaruEmotion.ANIMO_CURIOSO)
+        avatar.setFraming(null)
         learningRecorder?.startLevel(levelId, spec.exercisesRequired)
+        loadCatalog(levelId, spec)
         noteInteraction()
         logQaState("load")
+    }
+
+    /**
+     * Carga en segundo plano la fórmula y las plantillas sembradas. Si la
+     * plantilla se puede resolver, sustituye el ejercicio generado sin cambiar su
+     * id para no interrumpir la narración de bienvenida.
+     */
+    private fun loadCatalog(levelId: LevelId, spec: LevelSpec) {
+        val repository = catalog ?: return
+        viewModelScope.launch {
+            val formula = runCatching {
+                repository.formulasFor(levelId.unit, levelId.level).firstOrNull()
+            }.getOrNull()
+            val templates = runCatching {
+                repository.templatesFor(levelId.unit, levelId.level)
+                    .filter { catalogFactory.supports(it) }
+                    .sortedBy { it.id }
+            }.getOrNull().orEmpty()
+            if (state.exercise?.levelId != levelId) return@launch
+
+            catalogFormula = formula
+            catalogTemplates = templates
+            state = state.copy(
+                formulaTitle = formula?.title.orEmpty(),
+                formulaSteps = formula?.orderedSteps().orEmpty(),
+            )
+
+            val base = state.exercise ?: return@launch
+            val template = selectTemplate(0) ?: return@launch
+            val catalogExercise = runCatching {
+                catalogFactory.build(template, spec, base, 0, speechCatalog)
+            }.getOrNull() ?: return@launch
+            state = state.copy(
+                exercise = catalogExercise,
+                stageActionPrompt = catalogExercise.pedagogy.stageActionPrompt,
+            )
+        }
+    }
+
+    /** Nivel 1 tiene dos plantillas (cero y conteo): el cero abre la primera vez. */
+    private fun selectTemplate(attempt: Int): ExerciseTemplate? {
+        if (catalogTemplates.isEmpty()) return null
+        if (catalogTemplates.size == 1) return catalogTemplates.first()
+        val index = if (attempt <= 0) 0 else 1 + ((attempt - 1) % (catalogTemplates.size - 1))
+        return catalogTemplates[index]
+    }
+
+    /** Genera el siguiente ejercicio preferiendo el catálogo y cayendo al procedural. */
+    private fun nextExercise(spec: LevelSpec, attempt: Int, previous: Exercise): Exercise {
+        val template = selectTemplate(attempt)
+        if (template != null) {
+            val catalogExercise = catalogFactory.build(template, spec, previous, attempt, speechCatalog)
+            if (catalogExercise != null && catalogExercise.expectedResult != previous.expectedResult) {
+                return catalogExercise
+            }
+        }
+        // Fallback procedural.
+        var candidate = math.generate(spec, attempt)
+        for (offset in 1..6) {
+            if (candidate.expectedResult != previous.expectedResult) break
+            candidate = math.generate(spec, attempt + offset)
+        }
+        return candidate
+    }
+
+    /** Emoción del avatar según acierto/fallo y dominio real. */
+    private fun avatarEmotionFor(result: EvaluationResult, mastery: Double): HaruEmotion = when {
+        !result.correct -> HaruEmotion.EMPATIA_SUAVE
+        mastery >= 0.85 -> HaruEmotion.CELEBRACION_NIVEL
+        else -> HaruEmotion.EUFORIA
     }
 
     /** Los trazos llegan separados: número, numerador o denominador. */
@@ -404,12 +501,9 @@ class ExerciseViewModel(
         tipShownFor = null
         val attempt = state.attempt + 1
 
-        // Varía el enunciado dentro del rango del nivel: N1 siempre rota entre 0, 1 y 2.
-        var candidate = math.generate(spec, attempt)
-        for (offset in 1..6) {
-            if (candidate.expectedResult != previous.expectedResult) break
-            candidate = math.generate(spec, attempt + offset)
-        }
+        // Varía el enunciado dentro del rango del nivel, prefiriendo el catálogo
+        // sembrado y cayendo al generador procedural si la plantilla no aplica.
+        val candidate = nextExercise(spec, attempt, previous)
 
         state = state.copy(
             exercise = candidate,
@@ -436,6 +530,9 @@ class ExerciseViewModel(
         val exercise = state.exercise ?: return
         val result = math.evaluate(exercise, state.answer)
         val solved = if (result.correct) state.solvedInLesson + 1 else state.solvedInLesson
+        val attemptIndex = state.attempt + (if (result.correct) 1 else 0)
+        val nextAttempt = state.attempt + 1
+
         val completed = solved >= state.lessonTotal
 
         val spec = curriculum.levelSpec(exercise.levelId)
@@ -469,6 +566,13 @@ class ExerciseViewModel(
             givenAnswer = state.answer,
             correct = result.correct,
             diagnosis = result.diagnosis.wireName,
+            onMastery = { mastery ->
+                val mode = FramingMode.resolve(studentAge(), mastery.calculateMastery(), mastery.consecutiveFailures)
+                val needsEmpathy = mastery.requiresEmpathy()
+                avatar.setEmotion(avatarEmotionFor(result, mastery.calculateMastery()))
+                avatar.setFraming(mode)
+                state = state.copy(framingMode = mode, empathyActive = needsEmpathy)
+            }
         )
         logQaState("check correct=${result.correct} diagnosis=${result.diagnosis.wireName}")
         speak(feedback, emotion)
