@@ -1,0 +1,2123 @@
+{
+  "version": 1,
+  "formulas": [
+    {
+      "id": "u1-zero",
+      "unitId": 1,
+      "levelNumber": 1,
+      "operation": "COUNT",
+      "title": "El cero",
+      "expression": "0",
+      "description": "El cero representa la ausencia de objetos.",
+      "tags": [
+        "cero",
+        "conteo"
+      ],
+      "steps": [
+        {
+          "order": 1,
+          "instruction": "La cesta está vacía.",
+          "expression": "0 objetos"
+        },
+        {
+          "order": 2,
+          "instruction": "Si no hay nada, escribimos 0.",
+          "expression": "0"
+        }
+      ]
+    },
+    {
+      "id": "u1-count-5",
+      "unitId": 1,
+      "levelNumber": 2,
+      "operation": "COUNT",
+      "title": "Contar hasta 5",
+      "expression": "1, 2, 3, 4, 5",
+      "description": "Cada objeto se cuenta una sola vez.",
+      "tags": [
+        "conteo",
+        "cardinales"
+      ],
+      "steps": [
+        {
+          "order": 1,
+          "instruction": "Toca cada objeto de izquierda a derecha.",
+          "expression": "1, 2, 3…"
+        },
+        {
+          "order": 2,
+          "instruction": "El último número dicho es la cantidad total.",
+          "expression": "total = último número"
+        }
+      ]
+    },
+    {
+      "id": "u1-compare",
+      "unitId": 1,
+      "levelNumber": 6,
+      "operation": "COUNT",
+      "title": "Comparar cantidades",
+      "expression": "a < b, a = b, a > b",
+      "description": "Comparamos cuál grupo tiene más, menos o igual.",
+      "tags": [
+        "comparar",
+        "desigualdades"
+      ],
+      "steps": [
+        {
+          "order": 1,
+          "instruction": "Cuenta cada grupo por separado.",
+          "expression": "grupo A y grupo B"
+        },
+        {
+          "order": 2,
+          "instruction": "El número mayor abre hacia el grupo con más objetos.",
+          "expression": "mayor > menor"
+        }
+      ]
+    },
+    {
+      "id": "u1-count-20",
+      "unitId": 1,
+      "levelNumber": 9,
+      "operation": "COUNT",
+      "title": "Decenas y unidades",
+      "expression": "10 + 3 = 13",
+      "description": "Un grupo de diez más las unidades sueltas.",
+      "tags": [
+        "decenas",
+        "unidades",
+        "conteo"
+      ],
+      "steps": [
+        {
+          "order": 1,
+          "instruction": "Forma una decena completa.",
+          "expression": "10"
+        },
+        {
+          "order": 2,
+          "instruction": "Añade las unidades que sobran.",
+          "expression": "10 + 3"
+        },
+        {
+          "order": 3,
+          "instruction": "Escribe el total.",
+          "expression": "13"
+        }
+      ]
+    },
+    {
+      "id": "u2-add-5",
+      "unitId": 2,
+      "levelNumber": 11,
+      "operation": "ADD",
+      "title": "Sumar hasta 5",
+      "expression": "1 + 2 = 3",
+      "description": "Juntar dos grupos pequeños.",
+      "tags": [
+        "suma",
+        "dedos"
+      ],
+      "steps": [
+        {
+          "order": 1,
+          "instruction": "Empieza con el primer grupo.",
+          "expression": "1"
+        },
+        {
+          "order": 2,
+          "instruction": "Añade el segundo grupo uno a uno.",
+          "expression": "1 + 1 + 1"
+        },
+        {
+          "order": 3,
+          "instruction": "Cuenta el total.",
+          "expression": "3"
+        }
+      ]
+    },
+    {
+      "id": "u2-friends-ten",
+      "unitId": 2,
+      "levelNumber": 14,
+      "operation": "ADD",
+      "title": "Amigos del diez",
+      "expression": "6 + 4 = 10",
+      "description": "Dos números que juntos forman diez.",
+      "tags": [
+        "amigos del diez",
+        "suma"
+      ],
+      "steps": [
+        {
+          "order": 1,
+          "instruction": "Mira cuánto le falta a 6 para llegar a 10.",
+          "expression": "10 − 6 = 4"
+        },
+        {
+          "order": 2,
+          "instruction": "Ese número es el amigo.",
+          "expression": "6 + 4 = 10"
+        }
+      ]
+    },
+    {
+      "id": "u2-commutative",
+      "unitId": 2,
+      "levelNumber": 16,
+      "operation": "ADD",
+      "title": "Propiedad conmutativa",
+      "expression": "a + b = b + a",
+      "description": "El orden de los sumandos no cambia el total.",
+      "tags": [
+        "conmutativa",
+        "suma"
+      ],
+      "steps": [
+        {
+          "order": 1,
+          "instruction": "Cuenta el primer orden.",
+          "expression": "2 + 7"
+        },
+        {
+          "order": 2,
+          "instruction": "Cuenta el segundo orden.",
+          "expression": "7 + 2"
+        },
+        {
+          "order": 3,
+          "instruction": "Ambos dan el mismo total.",
+          "expression": "9 = 9"
+        }
+      ]
+    },
+    {
+      "id": "u2-two-digit",
+      "unitId": 2,
+      "levelNumber": 18,
+      "operation": "ADD",
+      "title": "Suma de dos cifras",
+      "expression": "23 + 14 = 37",
+      "description": "Sumamos decenas con decenas y unidades con unidades.",
+      "tags": [
+        "suma",
+        "dos cifras"
+      ],
+      "steps": [
+        {
+          "order": 1,
+          "instruction": "Suma las unidades.",
+          "expression": "3 + 4 = 7"
+        },
+        {
+          "order": 2,
+          "instruction": "Suma las decenas.",
+          "expression": "20 + 10 = 30"
+        },
+        {
+          "order": 3,
+          "instruction": "Junta ambos resultados.",
+          "expression": "30 + 7 = 37"
+        }
+      ]
+    },
+    {
+      "id": "u3-sub-5",
+      "unitId": 3,
+      "levelNumber": 21,
+      "operation": "SUB",
+      "title": "Restar hasta 5",
+      "expression": "5 − 2 = 3",
+      "description": "Quitar objetos de un grupo.",
+      "tags": [
+        "resta",
+        "quitar"
+      ],
+      "steps": [
+        {
+          "order": 1,
+          "instruction": "Empieza con el total.",
+          "expression": "5"
+        },
+        {
+          "order": 2,
+          "instruction": "Quita tantos objetos como indica el segundo número.",
+          "expression": "5 − 2"
+        },
+        {
+          "order": 3,
+          "instruction": "Cuenta lo que queda.",
+          "expression": "3"
+        }
+      ]
+    },
+    {
+      "id": "u3-sub-10",
+      "unitId": 3,
+      "levelNumber": 23,
+      "operation": "SUB",
+      "title": "Resta en la recta",
+      "expression": "9 − 4 = 5",
+      "description": "Retroceder pasos en la recta numérica.",
+      "tags": [
+        "resta",
+        "recta"
+      ],
+      "steps": [
+        {
+          "order": 1,
+          "instruction": "Coloca la ficha en el primer número.",
+          "expression": "9"
+        },
+        {
+          "order": 2,
+          "instruction": "Retrocede tantos pasos como el segundo número.",
+          "expression": "9 → 5"
+        },
+        {
+          "order": 3,
+          "instruction": "Lee dónde quedó la ficha.",
+          "expression": "5"
+        }
+      ]
+    },
+    {
+      "id": "u3-cross-zero",
+      "unitId": 3,
+      "levelNumber": 27,
+      "operation": "SUB",
+      "title": "Cruzar el cero",
+      "expression": "3 − 5 = −2",
+      "description": "Si retrocedes más allá del cero, el resultado es negativo.",
+      "tags": [
+        "negativos",
+        "resta"
+      ],
+      "steps": [
+        {
+          "order": 1,
+          "instruction": "Empieza en 3 y retrocede 5 pasos.",
+          "expression": "3 → 0 → −2"
+        },
+        {
+          "order": 2,
+          "instruction": "Pasar el cero cambia el signo.",
+          "expression": "−2"
+        },
+        {
+          "order": 3,
+          "instruction": "El resultado es negativo.",
+          "expression": "3 − 5 = −2"
+        }
+      ]
+    },
+    {
+      "id": "u3-two-digit",
+      "unitId": 3,
+      "levelNumber": 28,
+      "operation": "SUB",
+      "title": "Resta de dos cifras",
+      "expression": "42 − 11 = 31",
+      "description": "Restamos decenas y unidades por separado.",
+      "tags": [
+        "resta",
+        "dos cifras"
+      ],
+      "steps": [
+        {
+          "order": 1,
+          "instruction": "Resta las unidades.",
+          "expression": "2 − 1 = 1"
+        },
+        {
+          "order": 2,
+          "instruction": "Resta las decenas.",
+          "expression": "40 − 10 = 30"
+        },
+        {
+          "order": 3,
+          "instruction": "Junta ambos resultados.",
+          "expression": "30 + 1 = 31"
+        }
+      ]
+    },
+    {
+      "id": "u4-equal-groups",
+      "unitId": 4,
+      "levelNumber": 31,
+      "operation": "MUL",
+      "title": "Grupos iguales",
+      "expression": "3 × 2 = 6",
+      "description": "Multiplicar es sumar grupos del mismo tamaño.",
+      "tags": [
+        "multiplicación",
+        "grupos"
+      ],
+      "steps": [
+        {
+          "order": 1,
+          "instruction": "Cuenta cuántos grupos hay.",
+          "expression": "3 grupos"
+        },
+        {
+          "order": 2,
+          "instruction": "Cuenta cuántos hay en cada grupo.",
+          "expression": "2 objetos"
+        },
+        {
+          "order": 3,
+          "instruction": "Suma los grupos.",
+          "expression": "2 + 2 + 2 = 6"
+        }
+      ]
+    },
+    {
+      "id": "u4-repeated-add",
+      "unitId": 4,
+      "levelNumber": 32,
+      "operation": "MUL",
+      "title": "Suma repetida",
+      "expression": "3 + 3 + 3 = 3 × 3",
+      "description": "La multiplicación abrevia una suma repetida.",
+      "tags": [
+        "multiplicación",
+        "suma repetida"
+      ],
+      "steps": [
+        {
+          "order": 1,
+          "instruction": "Escribe la suma de grupos iguales.",
+          "expression": "3 + 3 + 3"
+        },
+        {
+          "order": 2,
+          "instruction": "Cuenta cuántas veces se repite.",
+          "expression": "3 veces"
+        },
+        {
+          "order": 3,
+          "instruction": "Escribe la multiplicación.",
+          "expression": "3 × 3 = 9"
+        }
+      ]
+    },
+    {
+      "id": "u4-tables",
+      "unitId": 4,
+      "levelNumber": 35,
+      "operation": "MUL",
+      "title": "Tablas del 2, 5 y 10",
+      "expression": "5 × 4 = 20",
+      "description": "Patrones para recordar las tablas.",
+      "tags": [
+        "tablas",
+        "multiplicación"
+      ],
+      "steps": [
+        {
+          "order": 1,
+          "instruction": "Cuenta de cinco en cinco cuatro veces.",
+          "expression": "5, 10, 15, 20"
+        },
+        {
+          "order": 2,
+          "instruction": "El resultado es 20.",
+          "expression": "5 × 4 = 20"
+        }
+      ]
+    },
+    {
+      "id": "u4-arrays",
+      "unitId": 4,
+      "levelNumber": 36,
+      "operation": "MUL",
+      "title": "Filas y columnas",
+      "expression": "filas × columnas = total",
+      "description": "Una cuadrícula muestra la multiplicación visualmente.",
+      "tags": [
+        "matriz",
+        "multiplicación"
+      ],
+      "steps": [
+        {
+          "order": 1,
+          "instruction": "Cuenta las filas.",
+          "expression": "filas"
+        },
+        {
+          "order": 2,
+          "instruction": "Cuenta las columnas.",
+          "expression": "columnas"
+        },
+        {
+          "order": 3,
+          "instruction": "Multiplica ambos números.",
+          "expression": "filas × columnas"
+        }
+      ]
+    },
+    {
+      "id": "u5-sharing",
+      "unitId": 5,
+      "levelNumber": 41,
+      "operation": "DIV",
+      "title": "Reparto en partes iguales",
+      "expression": "12 ÷ 3 = 4",
+      "description": "Dividir es repartir en grupos iguales.",
+      "tags": [
+        "división",
+        "reparto"
+      ],
+      "steps": [
+        {
+          "order": 1,
+          "instruction": "Reparte un objeto en cada grupo por turnos.",
+          "expression": "12 objetos → 3 grupos"
+        },
+        {
+          "order": 2,
+          "instruction": "Sigue hasta agotar los objetos.",
+          "expression": "4 por grupo"
+        },
+        {
+          "order": 3,
+          "instruction": "Cada grupo recibe 4.",
+          "expression": "12 ÷ 3 = 4"
+        }
+      ]
+    },
+    {
+      "id": "u5-exact-div",
+      "unitId": 5,
+      "levelNumber": 43,
+      "operation": "DIV",
+      "title": "División exacta",
+      "expression": "20 ÷ 5 = 4",
+      "description": "Buscamos cuántas veces cabe el divisor.",
+      "tags": [
+        "división",
+        "cociente"
+      ],
+      "steps": [
+        {
+          "order": 1,
+          "instruction": "Pregunta cuántas veces cabe 5 en 20.",
+          "expression": "5, 10, 15, 20"
+        },
+        {
+          "order": 2,
+          "instruction": "Son 4 veces.",
+          "expression": "20 ÷ 5 = 4"
+        },
+        {
+          "order": 3,
+          "instruction": "Comprueba multiplicando.",
+          "expression": "4 × 5 = 20"
+        }
+      ]
+    },
+    {
+      "id": "u5-fraction-intro",
+      "unitId": 5,
+      "levelNumber": 45,
+      "operation": "FRACTION",
+      "title": "Introducción a fracciones",
+      "expression": "1/4",
+      "description": "Una fracción representa partes de un todo.",
+      "tags": [
+        "fracciones",
+        "partes"
+      ],
+      "steps": [
+        {
+          "order": 1,
+          "instruction": "El denominador indica en cuántas partes se divide el todo.",
+          "expression": "4 partes"
+        },
+        {
+          "order": 2,
+          "instruction": "El numerador indica cuántas partes tomamos.",
+          "expression": "1 parte"
+        },
+        {
+          "order": 3,
+          "instruction": "La fracción es un cuarto.",
+          "expression": "1/4"
+        }
+      ]
+    },
+    {
+      "id": "u5-fraction-division",
+      "unitId": 5,
+      "levelNumber": 47,
+      "operation": "FRACTION",
+      "title": "Fracción como división",
+      "expression": "3/4 = 3 ÷ 4",
+      "description": "Toda fracción puede escribirse como una división.",
+      "tags": [
+        "fracciones",
+        "división"
+      ],
+      "steps": [
+        {
+          "order": 1,
+          "instruction": "El numerador es el dividendo.",
+          "expression": "3"
+        },
+        {
+          "order": 2,
+          "instruction": "El denominador es el divisor.",
+          "expression": "4"
+        },
+        {
+          "order": 3,
+          "instruction": "La fracción equivale a esa división.",
+          "expression": "3 ÷ 4"
+        }
+      ]
+    }
+  ],
+  "exerciseTemplates": [
+    {
+      "id": "u1-t01",
+      "unitId": 1,
+      "levelNumber": 1,
+      "operation": "COUNT",
+      "promptTemplate": "¿Cuántos objetos hay en la cesta vacía?",
+      "expectedTemplate": "{count}",
+      "visualKind": "COUNT_OBJECTS",
+      "difficulty": 1,
+      "variables": [
+        {
+          "name": "count",
+          "min": 0,
+          "max": 0
+        }
+      ],
+      "tags": [
+        "cero",
+        "conteo"
+      ],
+      "formulaId": "u1-zero"
+    },
+    {
+      "id": "u1-t02",
+      "unitId": 1,
+      "levelNumber": 1,
+      "operation": "COUNT",
+      "promptTemplate": "Toca y cuenta: ¿cuántos objetos ves?",
+      "expectedTemplate": "{count}",
+      "visualKind": "COUNT_OBJECTS",
+      "difficulty": 1,
+      "variables": [
+        {
+          "name": "count",
+          "min": 1,
+          "max": 5
+        }
+      ],
+      "tags": [
+        "conteo"
+      ],
+      "formulaId": "u1-count-5"
+    },
+    {
+      "id": "u1-t03",
+      "unitId": 1,
+      "levelNumber": 2,
+      "operation": "COUNT",
+      "promptTemplate": "Cuenta las manzanas y escribe el número.",
+      "expectedTemplate": "{count}",
+      "visualKind": "COUNT_OBJECTS",
+      "difficulty": 1,
+      "variables": [
+        {
+          "name": "count",
+          "min": 1,
+          "max": 5
+        }
+      ],
+      "tags": [
+        "conteo"
+      ],
+      "formulaId": "u1-count-5"
+    },
+    {
+      "id": "u1-t04",
+      "unitId": 1,
+      "levelNumber": 3,
+      "operation": "COUNT",
+      "promptTemplate": "¿Qué número va después de {a}?",
+      "expectedTemplate": "{next}",
+      "visualKind": "COUNT_OBJECTS",
+      "difficulty": 1,
+      "variables": [
+        {
+          "name": "a",
+          "min": 1,
+          "max": 8
+        },
+        {
+          "name": "next",
+          "min": 2,
+          "max": 9
+        }
+      ],
+      "tags": [
+        "secuencia",
+        "conteo"
+      ],
+      "formulaId": "u1-count-5"
+    },
+    {
+      "id": "u1-t05",
+      "unitId": 1,
+      "levelNumber": 4,
+      "operation": "COUNT",
+      "promptTemplate": "Completa la secuencia: {a}, {b}, __, {c}",
+      "expectedTemplate": "{missing}",
+      "visualKind": "COUNT_OBJECTS",
+      "difficulty": 2,
+      "variables": [
+        {
+          "name": "a",
+          "min": 0,
+          "max": 5
+        },
+        {
+          "name": "b",
+          "min": 1,
+          "max": 6
+        },
+        {
+          "name": "c",
+          "min": 3,
+          "max": 8
+        },
+        {
+          "name": "missing",
+          "min": 2,
+          "max": 7
+        }
+      ],
+      "tags": [
+        "secuencia"
+      ],
+      "formulaId": "u1-count-5"
+    },
+    {
+      "id": "u1-t06",
+      "unitId": 1,
+      "levelNumber": 5,
+      "operation": "COUNT",
+      "promptTemplate": "¿Qué grupo tiene más objetos? Escribe el número mayor.",
+      "expectedTemplate": "{larger}",
+      "visualKind": "COUNT_OBJECTS",
+      "difficulty": 2,
+      "variables": [
+        {
+          "name": "larger",
+          "min": 1,
+          "max": 9
+        }
+      ],
+      "tags": [
+        "comparar"
+      ],
+      "formulaId": "u1-compare"
+    },
+    {
+      "id": "u1-t07",
+      "unitId": 1,
+      "levelNumber": 6,
+      "operation": "COUNT",
+      "promptTemplate": "Compara {a} y {b}: escribe <, = o >.",
+      "expectedTemplate": "{symbol}",
+      "visualKind": null,
+      "difficulty": 2,
+      "variables": [
+        {
+          "name": "a",
+          "min": 0,
+          "max": 9
+        },
+        {
+          "name": "b",
+          "min": 0,
+          "max": 9
+        }
+      ],
+      "tags": [
+        "comparar",
+        "símbolos"
+      ],
+      "formulaId": "u1-compare"
+    },
+    {
+      "id": "u1-t08",
+      "unitId": 1,
+      "levelNumber": 7,
+      "operation": "COUNT",
+      "promptTemplate": "Cuenta de diez en diez: {a} + 10 = ?",
+      "expectedTemplate": "{plusTen}",
+      "visualKind": "TENS_ONES",
+      "difficulty": 2,
+      "variables": [
+        {
+          "name": "a",
+          "min": 0,
+          "max": 90
+        },
+        {
+          "name": "plusTen",
+          "min": 10,
+          "max": 100
+        }
+      ],
+      "tags": [
+        "decenas",
+        "suma"
+      ],
+      "formulaId": "u1-count-20"
+    },
+    {
+      "id": "u1-t09",
+      "unitId": 1,
+      "levelNumber": 9,
+      "operation": "PLACE_VALUE",
+      "promptTemplate": "El número {n} tiene {tens} decenas. ¿Cuántas unidades sobran?",
+      "expectedTemplate": "{units}",
+      "visualKind": "TENS_ONES",
+      "difficulty": 2,
+      "variables": [
+        {
+          "name": "n",
+          "min": 10,
+          "max": 19
+        },
+        {
+          "name": "tens",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "name": "units",
+          "min": 0,
+          "max": 9
+        }
+      ],
+      "tags": [
+        "decenas",
+        "unidades"
+      ],
+      "formulaId": "u1-count-20"
+    },
+    {
+      "id": "u1-t10",
+      "unitId": 1,
+      "levelNumber": 10,
+      "operation": "COUNT",
+      "promptTemplate": "Reto final: cuenta todos los objetos y escribe el total.",
+      "expectedTemplate": "{count}",
+      "visualKind": "COUNT_OBJECTS",
+      "difficulty": 3,
+      "variables": [
+        {
+          "name": "count",
+          "min": 0,
+          "max": 20
+        }
+      ],
+      "tags": [
+        "conteo",
+        "reto"
+      ],
+      "formulaId": "u1-count-20"
+    },
+    {
+      "id": "u2-t01",
+      "unitId": 2,
+      "levelNumber": 11,
+      "operation": "ADD",
+      "promptTemplate": "¿Cuánto es {a} + {b}?",
+      "expectedTemplate": "{sum}",
+      "visualKind": "BLOCKS",
+      "difficulty": 1,
+      "variables": [
+        {
+          "name": "a",
+          "min": 0,
+          "max": 5
+        },
+        {
+          "name": "b",
+          "min": 0,
+          "max": 5
+        },
+        {
+          "name": "sum",
+          "min": 0,
+          "max": 10
+        }
+      ],
+      "tags": [
+        "suma"
+      ],
+      "formulaId": "u2-add-5"
+    },
+    {
+      "id": "u2-t02",
+      "unitId": 2,
+      "levelNumber": 12,
+      "operation": "ADD",
+      "promptTemplate": "Suma con los dedos: {a} + {b}",
+      "expectedTemplate": "{sum}",
+      "visualKind": "BLOCKS",
+      "difficulty": 1,
+      "variables": [
+        {
+          "name": "a",
+          "min": 0,
+          "max": 5
+        },
+        {
+          "name": "b",
+          "min": 0,
+          "max": 5
+        },
+        {
+          "name": "sum",
+          "min": 0,
+          "max": 10
+        }
+      ],
+      "tags": [
+        "suma",
+        "dedos"
+      ],
+      "formulaId": "u2-add-5"
+    },
+    {
+      "id": "u2-t03",
+      "unitId": 2,
+      "levelNumber": 13,
+      "operation": "ADD",
+      "promptTemplate": "Completa para llegar a 10: {a} + ? = 10",
+      "expectedTemplate": "{missing}",
+      "visualKind": "BLOCKS",
+      "difficulty": 2,
+      "variables": [
+        {
+          "name": "a",
+          "min": 1,
+          "max": 9
+        },
+        {
+          "name": "missing",
+          "min": 1,
+          "max": 9
+        }
+      ],
+      "tags": [
+        "amigos del diez"
+      ],
+      "formulaId": "u2-friends-ten"
+    },
+    {
+      "id": "u2-t04",
+      "unitId": 2,
+      "levelNumber": 14,
+      "operation": "ADD",
+      "promptTemplate": "Amigos del diez: {a} + {b} = ?",
+      "expectedTemplate": "{ten}",
+      "visualKind": "BLOCKS",
+      "difficulty": 2,
+      "variables": [
+        {
+          "name": "a",
+          "min": 1,
+          "max": 9
+        },
+        {
+          "name": "b",
+          "min": 1,
+          "max": 9
+        },
+        {
+          "name": "ten",
+          "min": 10,
+          "max": 10
+        }
+      ],
+      "tags": [
+        "amigos del diez"
+      ],
+      "formulaId": "u2-friends-ten"
+    },
+    {
+      "id": "u2-t05",
+      "unitId": 2,
+      "levelNumber": 15,
+      "operation": "ADD",
+      "promptTemplate": "¿Cambia el resultado si cambias el orden? {a} + {b} = ?",
+      "expectedTemplate": "{sum}",
+      "visualKind": "BLOCKS",
+      "difficulty": 2,
+      "variables": [
+        {
+          "name": "a",
+          "min": 1,
+          "max": 9
+        },
+        {
+          "name": "b",
+          "min": 1,
+          "max": 9
+        },
+        {
+          "name": "sum",
+          "min": 2,
+          "max": 18
+        }
+      ],
+      "tags": [
+        "conmutativa"
+      ],
+      "formulaId": "u2-commutative"
+    },
+    {
+      "id": "u2-t06",
+      "unitId": 2,
+      "levelNumber": 16,
+      "operation": "ADD",
+      "promptTemplate": "Usa la propiedad conmutativa: {b} + {a} = ?",
+      "expectedTemplate": "{sum}",
+      "visualKind": "BLOCKS",
+      "difficulty": 2,
+      "variables": [
+        {
+          "name": "a",
+          "min": 1,
+          "max": 9
+        },
+        {
+          "name": "b",
+          "min": 1,
+          "max": 9
+        },
+        {
+          "name": "sum",
+          "min": 2,
+          "max": 18
+        }
+      ],
+      "tags": [
+        "conmutativa"
+      ],
+      "formulaId": "u2-commutative"
+    },
+    {
+      "id": "u2-t07",
+      "unitId": 2,
+      "levelNumber": 17,
+      "operation": "ADD",
+      "promptTemplate": "Suma decenas: {a} + {b} = ?",
+      "expectedTemplate": "{sum}",
+      "visualKind": "TENS_ONES",
+      "difficulty": 3,
+      "variables": [
+        {
+          "name": "a",
+          "min": 10,
+          "max": 90
+        },
+        {
+          "name": "b",
+          "min": 10,
+          "max": 90
+        },
+        {
+          "name": "sum",
+          "min": 20,
+          "max": 180
+        }
+      ],
+      "tags": [
+        "decenas",
+        "suma"
+      ],
+      "formulaId": "u2-two-digit"
+    },
+    {
+      "id": "u2-t08",
+      "unitId": 2,
+      "levelNumber": 18,
+      "operation": "ADD",
+      "promptTemplate": "Suma sin llevar: {a} + {b} = ?",
+      "expectedTemplate": "{sum}",
+      "visualKind": "TENS_ONES",
+      "difficulty": 3,
+      "variables": [
+        {
+          "name": "a",
+          "min": 10,
+          "max": 44
+        },
+        {
+          "name": "b",
+          "min": 10,
+          "max": 44
+        },
+        {
+          "name": "sum",
+          "min": 20,
+          "max": 88
+        }
+      ],
+      "tags": [
+        "suma",
+        "dos cifras"
+      ],
+      "formulaId": "u2-two-digit"
+    },
+    {
+      "id": "u2-t09",
+      "unitId": 2,
+      "levelNumber": 19,
+      "operation": "ADD",
+      "promptTemplate": "Suma con llevada: {a} + {b} = ?",
+      "expectedTemplate": "{sum}",
+      "visualKind": "TENS_ONES",
+      "difficulty": 3,
+      "variables": [
+        {
+          "name": "a",
+          "min": 6,
+          "max": 19
+        },
+        {
+          "name": "b",
+          "min": 6,
+          "max": 19
+        },
+        {
+          "name": "sum",
+          "min": 12,
+          "max": 38
+        }
+      ],
+      "tags": [
+        "suma",
+        "llevada"
+      ],
+      "formulaId": "u2-two-digit"
+    },
+    {
+      "id": "u2-t10",
+      "unitId": 2,
+      "levelNumber": 20,
+      "operation": "ADD",
+      "promptTemplate": "Reto: resuelve {a} + {b} + {c} = ?",
+      "expectedTemplate": "{sum}",
+      "visualKind": "BLOCKS",
+      "difficulty": 4,
+      "variables": [
+        {
+          "name": "a",
+          "min": 1,
+          "max": 9
+        },
+        {
+          "name": "b",
+          "min": 1,
+          "max": 9
+        },
+        {
+          "name": "c",
+          "min": 1,
+          "max": 9
+        },
+        {
+          "name": "sum",
+          "min": 3,
+          "max": 27
+        }
+      ],
+      "tags": [
+        "suma",
+        "reto"
+      ],
+      "formulaId": "u2-two-digit"
+    },
+    {
+      "id": "u3-t01",
+      "unitId": 3,
+      "levelNumber": 21,
+      "operation": "SUB",
+      "promptTemplate": "¿Cuánto queda si quitas {b} de {a}?",
+      "expectedTemplate": "{diff}",
+      "visualKind": "BLOCKS",
+      "difficulty": 1,
+      "variables": [
+        {
+          "name": "a",
+          "min": 1,
+          "max": 5
+        },
+        {
+          "name": "b",
+          "min": 0,
+          "max": 5
+        },
+        {
+          "name": "diff",
+          "min": 0,
+          "max": 5
+        }
+      ],
+      "tags": [
+        "resta",
+        "quitar"
+      ],
+      "formulaId": "u3-sub-5"
+    },
+    {
+      "id": "u3-t02",
+      "unitId": 3,
+      "levelNumber": 22,
+      "operation": "SUB",
+      "promptTemplate": "Resta con los dedos: {a} − {b}",
+      "expectedTemplate": "{diff}",
+      "visualKind": "BLOCKS",
+      "difficulty": 1,
+      "variables": [
+        {
+          "name": "a",
+          "min": 1,
+          "max": 5
+        },
+        {
+          "name": "b",
+          "min": 0,
+          "max": 5
+        },
+        {
+          "name": "diff",
+          "min": 0,
+          "max": 5
+        }
+      ],
+      "tags": [
+        "resta",
+        "dedos"
+      ],
+      "formulaId": "u3-sub-5"
+    },
+    {
+      "id": "u3-t03",
+      "unitId": 3,
+      "levelNumber": 23,
+      "operation": "SUB",
+      "promptTemplate": "Resta en la recta: {a} − {b} = ?",
+      "expectedTemplate": "{diff}",
+      "visualKind": "NUMBER_LINE",
+      "difficulty": 2,
+      "variables": [
+        {
+          "name": "a",
+          "min": 1,
+          "max": 10
+        },
+        {
+          "name": "b",
+          "min": 0,
+          "max": 10
+        },
+        {
+          "name": "diff",
+          "min": 0,
+          "max": 10
+        }
+      ],
+      "tags": [
+        "resta",
+        "recta"
+      ],
+      "formulaId": "u3-sub-10"
+    },
+    {
+      "id": "u3-t04",
+      "unitId": 3,
+      "levelNumber": 24,
+      "operation": "SUB",
+      "promptTemplate": "¿Qué número falta? {a} − ? = {diff}",
+      "expectedTemplate": "{missing}",
+      "visualKind": "NUMBER_LINE",
+      "difficulty": 2,
+      "variables": [
+        {
+          "name": "a",
+          "min": 1,
+          "max": 10
+        },
+        {
+          "name": "diff",
+          "min": 0,
+          "max": 9
+        },
+        {
+          "name": "missing",
+          "min": 1,
+          "max": 10
+        }
+      ],
+      "tags": [
+        "resta",
+        "falta"
+      ],
+      "formulaId": "u3-sub-10"
+    },
+    {
+      "id": "u3-t05",
+      "unitId": 3,
+      "levelNumber": 25,
+      "operation": "SUB",
+      "promptTemplate": "Comprueba la resta: {diff} + {b} = ?",
+      "expectedTemplate": "{a}",
+      "visualKind": "NUMBER_LINE",
+      "difficulty": 2,
+      "variables": [
+        {
+          "name": "diff",
+          "min": 0,
+          "max": 9
+        },
+        {
+          "name": "b",
+          "min": 0,
+          "max": 9
+        },
+        {
+          "name": "a",
+          "min": 1,
+          "max": 10
+        }
+      ],
+      "tags": [
+        "resta",
+        "comprobación"
+      ],
+      "formulaId": "u3-sub-10"
+    },
+    {
+      "id": "u3-t06",
+      "unitId": 3,
+      "levelNumber": 26,
+      "operation": "SUB",
+      "promptTemplate": "Resta decenas: {a} − {b} = ?",
+      "expectedTemplate": "{diff}",
+      "visualKind": "TENS_ONES",
+      "difficulty": 3,
+      "variables": [
+        {
+          "name": "a",
+          "min": 10,
+          "max": 90
+        },
+        {
+          "name": "b",
+          "min": 10,
+          "max": 90
+        },
+        {
+          "name": "diff",
+          "min": 0,
+          "max": 80
+        }
+      ],
+      "tags": [
+        "decenas",
+        "resta"
+      ],
+      "formulaId": "u3-sub-10"
+    },
+    {
+      "id": "u3-t07",
+      "unitId": 3,
+      "levelNumber": 27,
+      "operation": "SUB",
+      "promptTemplate": "Cruza el cero: {a} − {b} = ?",
+      "expectedTemplate": "{negative}",
+      "visualKind": "NUMBER_LINE",
+      "difficulty": 3,
+      "variables": [
+        {
+          "name": "a",
+          "min": 1,
+          "max": 9
+        },
+        {
+          "name": "b",
+          "min": 1,
+          "max": 9
+        },
+        {
+          "name": "negative",
+          "min": -9,
+          "max": 8
+        }
+      ],
+      "tags": [
+        "negativos",
+        "resta"
+      ],
+      "formulaId": "u3-cross-zero"
+    },
+    {
+      "id": "u3-t08",
+      "unitId": 3,
+      "levelNumber": 28,
+      "operation": "SUB",
+      "promptTemplate": "Resta sin llevar: {a} − {b} = ?",
+      "expectedTemplate": "{diff}",
+      "visualKind": "TENS_ONES",
+      "difficulty": 3,
+      "variables": [
+        {
+          "name": "a",
+          "min": 20,
+          "max": 99
+        },
+        {
+          "name": "b",
+          "min": 10,
+          "max": 49
+        },
+        {
+          "name": "diff",
+          "min": 10,
+          "max": 89
+        }
+      ],
+      "tags": [
+        "resta",
+        "dos cifras"
+      ],
+      "formulaId": "u3-two-digit"
+    },
+    {
+      "id": "u3-t09",
+      "unitId": 3,
+      "levelNumber": 29,
+      "operation": "SUB",
+      "promptTemplate": "Sumar un negativo es restar: {a} + (-{b}) = ?",
+      "expectedTemplate": "{diff}",
+      "visualKind": "NUMBER_LINE",
+      "difficulty": 4,
+      "variables": [
+        {
+          "name": "a",
+          "min": 1,
+          "max": 20
+        },
+        {
+          "name": "b",
+          "min": 1,
+          "max": 20
+        },
+        {
+          "name": "diff",
+          "min": -19,
+          "max": 19
+        }
+      ],
+      "tags": [
+        "negativos",
+        "resta"
+      ],
+      "formulaId": "u3-cross-zero"
+    },
+    {
+      "id": "u3-t10",
+      "unitId": 3,
+      "levelNumber": 30,
+      "operation": "SUB",
+      "promptTemplate": "Reto final de resta: {a} − {b} = ?",
+      "expectedTemplate": "{diff}",
+      "visualKind": "NUMBER_LINE",
+      "difficulty": 4,
+      "variables": [
+        {
+          "name": "a",
+          "min": 1,
+          "max": 20
+        },
+        {
+          "name": "b",
+          "min": 1,
+          "max": 20
+        },
+        {
+          "name": "diff",
+          "min": -19,
+          "max": 19
+        }
+      ],
+      "tags": [
+        "resta",
+        "reto"
+      ],
+      "formulaId": "u3-two-digit"
+    },
+    {
+      "id": "u4-t01",
+      "unitId": 4,
+      "levelNumber": 31,
+      "operation": "MUL",
+      "promptTemplate": "Hay {groups} grupos de {per} objetos. ¿Cuántos hay en total?",
+      "expectedTemplate": "{product}",
+      "visualKind": "GROUP_ROWS",
+      "difficulty": 1,
+      "variables": [
+        {
+          "name": "groups",
+          "min": 2,
+          "max": 5
+        },
+        {
+          "name": "per",
+          "min": 2,
+          "max": 5
+        },
+        {
+          "name": "product",
+          "min": 4,
+          "max": 25
+        }
+      ],
+      "tags": [
+        "multiplicación",
+        "grupos"
+      ],
+      "formulaId": "u4-equal-groups"
+    },
+    {
+      "id": "u4-t02",
+      "unitId": 4,
+      "levelNumber": 32,
+      "operation": "MUL",
+      "promptTemplate": "Suma repetida: {per} + {per} + {per} = {groups} × {per} = ?",
+      "expectedTemplate": "{product}",
+      "visualKind": "GROUP_ROWS",
+      "difficulty": 2,
+      "variables": [
+        {
+          "name": "groups",
+          "min": 2,
+          "max": 5
+        },
+        {
+          "name": "per",
+          "min": 2,
+          "max": 5
+        },
+        {
+          "name": "product",
+          "min": 4,
+          "max": 25
+        }
+      ],
+      "tags": [
+        "suma repetida",
+        "multiplicación"
+      ],
+      "formulaId": "u4-repeated-add"
+    },
+    {
+      "id": "u4-t03",
+      "unitId": 4,
+      "levelNumber": 33,
+      "operation": "MUL",
+      "promptTemplate": "¿Cuánto es {a} × 2?",
+      "expectedTemplate": "{product}",
+      "visualKind": "GROUP_ROWS",
+      "difficulty": 1,
+      "variables": [
+        {
+          "name": "a",
+          "min": 1,
+          "max": 9
+        },
+        {
+          "name": "product",
+          "min": 2,
+          "max": 18
+        }
+      ],
+      "tags": [
+        "tabla del 2"
+      ],
+      "formulaId": "u4-tables"
+    },
+    {
+      "id": "u4-t04",
+      "unitId": 4,
+      "levelNumber": 34,
+      "operation": "MUL",
+      "promptTemplate": "¿Cuánto es {a} × 5?",
+      "expectedTemplate": "{product}",
+      "visualKind": "GROUP_ROWS",
+      "difficulty": 2,
+      "variables": [
+        {
+          "name": "a",
+          "min": 1,
+          "max": 9
+        },
+        {
+          "name": "product",
+          "min": 5,
+          "max": 45
+        }
+      ],
+      "tags": [
+        "tabla del 5"
+      ],
+      "formulaId": "u4-tables"
+    },
+    {
+      "id": "u4-t05",
+      "unitId": 4,
+      "levelNumber": 35,
+      "operation": "MUL",
+      "promptTemplate": "¿Cuánto es {a} × 10?",
+      "expectedTemplate": "{product}",
+      "visualKind": "GROUP_ROWS",
+      "difficulty": 2,
+      "variables": [
+        {
+          "name": "a",
+          "min": 1,
+          "max": 9
+        },
+        {
+          "name": "product",
+          "min": 10,
+          "max": 90
+        }
+      ],
+      "tags": [
+        "tabla del 10"
+      ],
+      "formulaId": "u4-tables"
+    },
+    {
+      "id": "u4-t06",
+      "unitId": 4,
+      "levelNumber": 36,
+      "operation": "MUL",
+      "promptTemplate": "Cuenta filas y columnas: {rows} filas de {cols}. ¿Cuál es el total?",
+      "expectedTemplate": "{product}",
+      "visualKind": "GROUP_ROWS",
+      "difficulty": 2,
+      "variables": [
+        {
+          "name": "rows",
+          "min": 1,
+          "max": 9
+        },
+        {
+          "name": "cols",
+          "min": 1,
+          "max": 9
+        },
+        {
+          "name": "product",
+          "min": 1,
+          "max": 81
+        }
+      ],
+      "tags": [
+        "matriz",
+        "multiplicación"
+      ],
+      "formulaId": "u4-arrays"
+    },
+    {
+      "id": "u4-t07",
+      "unitId": 4,
+      "levelNumber": 37,
+      "operation": "MUL",
+      "promptTemplate": "Dobla el número: {a} × 2 = ?",
+      "expectedTemplate": "{product}",
+      "visualKind": "GROUP_ROWS",
+      "difficulty": 1,
+      "variables": [
+        {
+          "name": "a",
+          "min": 1,
+          "max": 9
+        },
+        {
+          "name": "product",
+          "min": 2,
+          "max": 18
+        }
+      ],
+      "tags": [
+        "doblar",
+        "multiplicación"
+      ],
+      "formulaId": "u4-equal-groups"
+    },
+    {
+      "id": "u4-t08",
+      "unitId": 4,
+      "levelNumber": 38,
+      "operation": "MUL",
+      "promptTemplate": "Multiplica: {a} × {b} = ?",
+      "expectedTemplate": "{product}",
+      "visualKind": "GROUP_ROWS",
+      "difficulty": 3,
+      "variables": [
+        {
+          "name": "a",
+          "min": 1,
+          "max": 9
+        },
+        {
+          "name": "b",
+          "min": 1,
+          "max": 9
+        },
+        {
+          "name": "product",
+          "min": 1,
+          "max": 81
+        }
+      ],
+      "tags": [
+        "multiplicación"
+      ],
+      "formulaId": "u4-tables"
+    },
+    {
+      "id": "u4-t09",
+      "unitId": 4,
+      "levelNumber": 39,
+      "operation": "MUL",
+      "promptTemplate": "Propiedad conmutativa: {b} × {a} = ?",
+      "expectedTemplate": "{product}",
+      "visualKind": "GROUP_ROWS",
+      "difficulty": 3,
+      "variables": [
+        {
+          "name": "a",
+          "min": 1,
+          "max": 9
+        },
+        {
+          "name": "b",
+          "min": 1,
+          "max": 9
+        },
+        {
+          "name": "product",
+          "min": 1,
+          "max": 81
+        }
+      ],
+      "tags": [
+        "conmutativa",
+        "multiplicación"
+      ],
+      "formulaId": "u4-arrays"
+    },
+    {
+      "id": "u4-t10",
+      "unitId": 4,
+      "levelNumber": 40,
+      "operation": "MUL",
+      "promptTemplate": "Reto final: {a} × {b} × {c} = ?",
+      "expectedTemplate": "{product}",
+      "visualKind": "GROUP_ROWS",
+      "difficulty": 4,
+      "variables": [
+        {
+          "name": "a",
+          "min": 1,
+          "max": 5
+        },
+        {
+          "name": "b",
+          "min": 1,
+          "max": 5
+        },
+        {
+          "name": "c",
+          "min": 1,
+          "max": 5
+        },
+        {
+          "name": "product",
+          "min": 1,
+          "max": 125
+        }
+      ],
+      "tags": [
+        "multiplicación",
+        "reto"
+      ],
+      "formulaId": "u4-arrays"
+    },
+    {
+      "id": "u5-t01",
+      "unitId": 5,
+      "levelNumber": 41,
+      "operation": "DIV",
+      "promptTemplate": "Reparte {total} objetos en {groups} grupos. ¿Cuántos por grupo?",
+      "expectedTemplate": "{share}",
+      "visualKind": "PIE",
+      "difficulty": 1,
+      "variables": [
+        {
+          "name": "total",
+          "min": 2,
+          "max": 20
+        },
+        {
+          "name": "groups",
+          "min": 2,
+          "max": 5
+        },
+        {
+          "name": "share",
+          "min": 1,
+          "max": 10
+        }
+      ],
+      "tags": [
+        "división",
+        "reparto"
+      ],
+      "formulaId": "u5-sharing"
+    },
+    {
+      "id": "u5-t02",
+      "unitId": 5,
+      "levelNumber": 42,
+      "operation": "DIV",
+      "promptTemplate": "Divide en partes iguales: {total} ÷ {divisor} = ?",
+      "expectedTemplate": "{quotient}",
+      "visualKind": "PIE",
+      "difficulty": 2,
+      "variables": [
+        {
+          "name": "total",
+          "min": 2,
+          "max": 20
+        },
+        {
+          "name": "divisor",
+          "min": 2,
+          "max": 5
+        },
+        {
+          "name": "quotient",
+          "min": 1,
+          "max": 10
+        }
+      ],
+      "tags": [
+        "división"
+      ],
+      "formulaId": "u5-exact-div"
+    },
+    {
+      "id": "u5-t03",
+      "unitId": 5,
+      "levelNumber": 43,
+      "operation": "DIV",
+      "promptTemplate": "¿Cuántas veces cabe {divisor} en {total}?",
+      "expectedTemplate": "{quotient}",
+      "visualKind": "PIE",
+      "difficulty": 2,
+      "variables": [
+        {
+          "name": "total",
+          "min": 2,
+          "max": 30
+        },
+        {
+          "name": "divisor",
+          "min": 2,
+          "max": 6
+        },
+        {
+          "name": "quotient",
+          "min": 1,
+          "max": 15
+        }
+      ],
+      "tags": [
+        "división",
+        "cociente"
+      ],
+      "formulaId": "u5-exact-div"
+    },
+    {
+      "id": "u5-t04",
+      "unitId": 5,
+      "levelNumber": 44,
+      "operation": "DIV",
+      "promptTemplate": "Comprueba la división: {quotient} × {divisor} = ?",
+      "expectedTemplate": "{total}",
+      "visualKind": "PIE",
+      "difficulty": 2,
+      "variables": [
+        {
+          "name": "quotient",
+          "min": 1,
+          "max": 10
+        },
+        {
+          "name": "divisor",
+          "min": 2,
+          "max": 6
+        },
+        {
+          "name": "total",
+          "min": 2,
+          "max": 60
+        }
+      ],
+      "tags": [
+        "división",
+        "comprobación"
+      ],
+      "formulaId": "u5-exact-div"
+    },
+    {
+      "id": "u5-t05",
+      "unitId": 5,
+      "levelNumber": 45,
+      "operation": "FRACTION",
+      "promptTemplate": "El pastel se corta en {den} partes. ¿Cómo se llama cada parte?",
+      "expectedTemplate": "{num}/{den}",
+      "visualKind": "PIE",
+      "difficulty": 1,
+      "variables": [
+        {
+          "name": "num",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "name": "den",
+          "min": 2,
+          "max": 8
+        }
+      ],
+      "tags": [
+        "fracciones"
+      ],
+      "formulaId": "u5-fraction-intro"
+    },
+    {
+      "id": "u5-t06",
+      "unitId": 5,
+      "levelNumber": 46,
+      "operation": "FRACTION",
+      "promptTemplate": "Colorea {num} de {den} partes. Escribe la fracción.",
+      "expectedTemplate": "{num}/{den}",
+      "visualKind": "PIE",
+      "difficulty": 2,
+      "variables": [
+        {
+          "name": "num",
+          "min": 1,
+          "max": 5
+        },
+        {
+          "name": "den",
+          "min": 2,
+          "max": 8
+        }
+      ],
+      "tags": [
+        "fracciones",
+        "partes"
+      ],
+      "formulaId": "u5-fraction-intro"
+    },
+    {
+      "id": "u5-t07",
+      "unitId": 5,
+      "levelNumber": 47,
+      "operation": "FRACTION",
+      "promptTemplate": "Una fracción también es una división: {num}/{den} = ?",
+      "expectedTemplate": "{num}/{den}",
+      "visualKind": "PIE",
+      "difficulty": 3,
+      "variables": [
+        {
+          "name": "num",
+          "min": 1,
+          "max": 5
+        },
+        {
+          "name": "den",
+          "min": 2,
+          "max": 8
+        }
+      ],
+      "tags": [
+        "fracciones",
+        "división"
+      ],
+      "formulaId": "u5-fraction-division"
+    },
+    {
+      "id": "u5-t08",
+      "unitId": 5,
+      "levelNumber": 48,
+      "operation": "FRACTION",
+      "promptTemplate": "¿Qué fracción del pastel está coloreada?",
+      "expectedTemplate": "{num}/{den}",
+      "visualKind": "PIE",
+      "difficulty": 3,
+      "variables": [
+        {
+          "name": "num",
+          "min": 1,
+          "max": 5
+        },
+        {
+          "name": "den",
+          "min": 2,
+          "max": 8
+        }
+      ],
+      "tags": [
+        "fracciones"
+      ],
+      "formulaId": "u5-fraction-division"
+    },
+    {
+      "id": "u5-t09",
+      "unitId": 5,
+      "levelNumber": 49,
+      "operation": "DIV",
+      "promptTemplate": "Tres cuartos de {total} objetos. ¿Cuántos son?",
+      "expectedTemplate": "{part}",
+      "visualKind": "PIE",
+      "difficulty": 4,
+      "variables": [
+        {
+          "name": "total",
+          "min": 4,
+          "max": 20
+        },
+        {
+          "name": "part",
+          "min": 1,
+          "max": 15
+        }
+      ],
+      "tags": [
+        "fracciones",
+        "división"
+      ],
+      "formulaId": "u5-fraction-division"
+    },
+    {
+      "id": "u5-t10",
+      "unitId": 5,
+      "levelNumber": 50,
+      "operation": "DIV",
+      "promptTemplate": "Reto final: {total} ÷ {divisor} = ?",
+      "expectedTemplate": "{quotient}",
+      "visualKind": "PIE",
+      "difficulty": 4,
+      "variables": [
+        {
+          "name": "total",
+          "min": 2,
+          "max": 30
+        },
+        {
+          "name": "divisor",
+          "min": 2,
+          "max": 6
+        },
+        {
+          "name": "quotient",
+          "min": 1,
+          "max": 15
+        }
+      ],
+      "tags": [
+        "división",
+        "reto"
+      ],
+      "formulaId": "u5-exact-div"
+    }
+  ],
+  "reactionPresets": [
+    {
+      "id": "react-playful-1",
+      "emotion": "EUFORIA",
+      "framingMode": "PLAYFUL",
+      "phrase": "¡Qué divertido! Vamos a descubrirlo juntos.",
+      "minMastery": 0.0,
+      "maxMastery": 0.75,
+      "isActive": true
+    },
+    {
+      "id": "react-playful-2",
+      "emotion": "ANIMO_CURIOSO",
+      "framingMode": "PLAYFUL",
+      "phrase": "Mira, mira… ¿te atreves con este reto?",
+      "minMastery": 0.0,
+      "maxMastery": 0.75,
+      "isActive": true
+    },
+    {
+      "id": "react-encouraging-1",
+      "emotion": "EMPATIA_SUAVE",
+      "framingMode": "ENCOURAGING",
+      "phrase": "Tranquilo, equivocarse también enseña. Vamos despacio.",
+      "minMastery": 0.0,
+      "maxMastery": 0.6,
+      "isActive": true
+    },
+    {
+      "id": "react-encouraging-2",
+      "emotion": "ANIMO_CURIOSO",
+      "framingMode": "ENCOURAGING",
+      "phrase": "Respira y cuéntame qué ves en la pizarra.",
+      "minMastery": 0.0,
+      "maxMastery": 0.6,
+      "isActive": true
+    },
+    {
+      "id": "react-direct-1",
+      "emotion": "EXPLICANDO",
+      "framingMode": "DIRECT",
+      "phrase": "Fíjate en la operación y escríbela paso a paso.",
+      "minMastery": 0.6,
+      "maxMastery": 1.0,
+      "isActive": true
+    },
+    {
+      "id": "react-direct-2",
+      "emotion": "CELEBRACION_NIVEL",
+      "framingMode": "DIRECT",
+      "phrase": "¡Dominado! Vamos al siguiente reto.",
+      "minMastery": 0.6,
+      "maxMastery": 1.0,
+      "isActive": true
+    }
+  ]
+}

@@ -14,6 +14,7 @@ import com.haru.math.domain.math.Exercise
 import com.haru.math.domain.math.MathEvaluationEngine
 import com.haru.math.domain.math.VisualKind
 import com.haru.math.BuildConfig
+import com.haru.math.data.repository.LearningRecorder
 import com.haru.math.domain.progress.ProgressRepository
 import com.haru.math.domain.tutor.AvatarController
 import com.haru.math.domain.tutor.HaruEmotion
@@ -67,6 +68,7 @@ class ExerciseViewModel(
     private val conversation: VoiceConversationController,
     private val recognizer: InkRecognizer = TemplateInkRecognizer(),
     private val promptBuilder: HaruPromptBuilder = HaruPromptBuilder(),
+    private val learningRecorder: LearningRecorder? = null,
 ) : ViewModel() {
 
     var state by mutableStateOf(ExerciseUiState())
@@ -187,6 +189,7 @@ class ExerciseViewModel(
             stageActionPrompt = exercise.pedagogy.stageActionPrompt,
         )
         avatar.setEmotion(HaruEmotion.ANIMO_CURIOSO)
+        learningRecorder?.startLevel(levelId, spec.exercisesRequired)
         noteInteraction()
         logQaState("load")
     }
@@ -461,6 +464,12 @@ class ExerciseViewModel(
             solvedInLesson = solved,
             lessonCompleted = completed,
         )
+        learningRecorder?.recordAttempt(
+            exercise = exercise,
+            givenAnswer = state.answer,
+            correct = result.correct,
+            diagnosis = result.diagnosis.wireName,
+        )
         logQaState("check correct=${result.correct} diagnosis=${result.diagnosis.wireName}")
         speak(feedback, emotion)
 
@@ -471,6 +480,7 @@ class ExerciseViewModel(
         if (completed) {
             val nodeId = curriculum.nodeFor(exercise.levelId)?.id ?: "lesson-${exercise.levelId.raw}"
             progress.markComplete(nodeId)
+            learningRecorder?.completeLevel(exercise.levelId)
             val next = curriculum.nextNode(nodeId)
             val nextNumber = next?.let { curriculum.globalNumber(it.id) }
             Log.i(

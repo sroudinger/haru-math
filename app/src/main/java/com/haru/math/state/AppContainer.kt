@@ -4,6 +4,15 @@ import android.content.Context
 import android.os.SystemClock
 import android.util.Log
 import com.haru.math.BuildConfig
+import com.haru.math.data.local.HaruDatabase
+import com.haru.math.data.local.seed.CurriculumSeeder
+import com.haru.math.data.repository.LearningRecorder
+import com.haru.math.data.repository.RoomCurriculumCatalogRepository
+import com.haru.math.data.repository.RoomExerciseAttemptRepository
+import com.haru.math.data.repository.RoomHaruReactionRepository
+import com.haru.math.data.repository.RoomLessonSessionRepository
+import com.haru.math.data.repository.RoomStudentRepository
+import com.haru.math.data.repository.RoomTopicMasteryRepository
 import com.haru.math.data.settings.ParentalSettingsStore
 import com.haru.math.data.tutor.GeminiTutorClient
 import com.haru.math.data.voice.ElevenLabsTtsClient
@@ -35,6 +44,23 @@ class AppContainer(context: Context) {
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     val settings = ParentalSettingsStore(appContext)
+
+    // Persistencia local. La UI y los ViewModels solo ven repositorios de dominio.
+    val database = HaruDatabase.create(appContext)
+    val curriculumSeeder = CurriculumSeeder(appContext, database)
+    val studentRepository = RoomStudentRepository(database.studentDao())
+    val topicMasteryRepository = RoomTopicMasteryRepository(database.topicMasteryDao())
+    val lessonSessionRepository = RoomLessonSessionRepository(database.lessonSessionDao())
+    val exerciseAttemptRepository = RoomExerciseAttemptRepository(
+        dao = database.exerciseAttemptDao(),
+        masteryDao = database.topicMasteryDao(),
+    )
+    val haruReactionRepository = RoomHaruReactionRepository(database.haruReactionPresetDao())
+    val curriculumCatalogRepository = RoomCurriculumCatalogRepository(
+        formulaDao = database.mathFormulaDao(),
+        templateDao = database.exerciseTemplateDao(),
+    )
+
     val progress = InMemoryProgressRepository()
     val curriculum = CurriculumRepository(progress, settings.isDeveloperUnlockEnabled)
     val math = MathEvaluationEngine()
@@ -84,6 +110,16 @@ class AppContainer(context: Context) {
         voiceError = voiceError,
     )
     val mapViewModel = MapViewModel(curriculum, progress, settings.isDeveloperUnlockEnabled)
+    val learningRecorder = LearningRecorder(
+        students = studentRepository,
+        sessions = lessonSessionRepository,
+        attempts = exerciseAttemptRepository,
+        scope = appScope,
+        studentProfile = {
+            val snapshot = settings.snapshot()
+            snapshot.onboardingInfantilNombre to snapshot.onboardingInfantilEdad
+        },
+    )
     val exerciseViewModel = ExerciseViewModel(
         curriculum = curriculum,
         math = math,
@@ -99,8 +135,17 @@ class AppContainer(context: Context) {
                 else -> null
             },
         ),
+        learningRecorder = learningRecorder,
     )
     val labViewModel = LabViewModel(curriculum, labNarrator, avatarController, voice, promptBuilder)
+
+    init {
+        // El catálogo se siembra una sola vez; los IDs estables hacen la siembra idempotente.
+        appScope.launch {
+            runCatching { curriculumSeeder.seedFromAssets() }
+                .onFailure { Log.e(TAG, "No se pudo sembrar el catálogo matemático", it) }
+        }
+    }
 
     /** Conversación directa fuera de un ejercicio (mapa, laboratorio). */
     fun askDirectVoice() {
