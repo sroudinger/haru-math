@@ -1,5 +1,6 @@
 package com.haru.math.ui.screens
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,31 +9,32 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Button
-import androidx.compose.material.MaterialTheme
+import androidx.compose.material.ButtonDefaults
 import androidx.compose.material.Card
+import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.haru.math.domain.curriculum.CurriculumRepository
-import com.haru.math.domain.curriculum.LevelId
-import com.haru.math.domain.curriculum.NodeType
-import com.haru.math.domain.math.Exercise
-import com.haru.math.domain.math.VisualKind
+import com.haru.math.graphics.drawConfetti
 import com.haru.math.state.ExerciseViewModel
 import com.haru.math.ui.components.TopStatusBar
-import com.haru.math.ui.qaTag
+import com.haru.math.ui.exercise.ExerciseScreen
 
 /**
- * Pantalla de nivel con el andamiaje y la regla pedagógica exactas del prompt maestro.
- * Envuelve ExerciseScreen para no duplicar la lógica de recognizer/lip-sync.
+ * Pantalla de nivel: andamiaje, pizarra y narración de Haru. Envuelve
+ * [ExerciseScreen] para no duplicar la lógica de reconocimiento y lip-sync.
  */
 @Composable
 fun LessonScreen(
@@ -44,29 +46,27 @@ fun LessonScreen(
     onSettings: () -> Unit,
     onOpenLab: () -> Unit,
 ) {
-    var objectsTapped by remember { mutableStateOf(0) }
+    var countedIndices by remember { mutableStateOf<Set<Int>>(emptySet()) }
     var previousExerciseId by remember { mutableStateOf<String?>(null) }
+
     val exercise = viewModel.state.exercise
     val levelId = exercise?.levelId?.raw ?: levelIdRaw
     val objectCount = exercise?.visual?.count ?: 0
-    val countedIndices by remember { mutableStateOf<Set<Int>>(emptySet()) }
+    val showResetButton = countedIndices.isNotEmpty() && countedIndices.size < objectCount
 
-    // Narración obligatoria al entrar al nivel y en cada ejercicio nuevo.
     LaunchedEffect(levelId) {
         previousExerciseId = null
+        countedIndices = emptySet()
         viewModel.speakWelcome(levelId)
     }
     LaunchedEffect(exercise?.id) {
         val currentId = exercise?.id
         if (currentId != null && previousExerciseId != null && currentId != previousExerciseId) {
-            objectsTapped = 0
+            countedIndices = emptySet()
             viewModel.speakExercisePrompt()
         }
         previousExerciseId = currentId
     }
-
-    // Botón discreto para contar de nuevo (reinicia el conteo desde cero)
-    val showResetButton = countedIndices.size > 0 && countedIndices.size < objectCount
 
     Column(Modifier.fillMaxSize()) {
         TopStatusBar(
@@ -77,8 +77,6 @@ fun LessonScreen(
             onBack = onBack,
             onSettings = onSettings,
         )
-        // Sin scroll: las frases y el feedback cambian de altura y un Scroll
-        // reajustaba el offset en mitad del trazo, desplazando la pizarra.
         Column(
             Modifier
                 .fillMaxSize()
@@ -87,9 +85,9 @@ fun LessonScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             PedagogicalCoach(
-                viewModel.state.levelTitle,
-                viewModel.state.haruBubbleText.ifBlank { viewModel.state.spokenText },
-                viewModel.state.stageActionPrompt,
+                title = viewModel.state.levelTitle,
+                bubble = viewModel.state.haruBubbleText.ifBlank { viewModel.state.spokenText },
+                action = viewModel.state.stageActionPrompt,
             )
             if (viewModel.state.result?.correct == true) {
                 Canvas(Modifier.fillMaxWidth().height(48.dp)) {
@@ -99,11 +97,14 @@ fun LessonScreen(
             if (levelId == "1.1") {
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    if (objectCount == 0) "Toca la cesta vacía para descubrir qué significa el cero"
-                    else if (objectsTapped == 0) "Toca las manzanas para contar en voz alta."
-                    else "Has tocado $objectsTapped objetos. ¡Sigue contando!",
+                    when {
+                        objectCount == 0 -> "Toca la cesta vacía para descubrir qué significa el cero"
+                        countedIndices.isEmpty() -> "Toca las manzanas para contar en voz alta."
+                        else -> "Has tocado ${countedIndices.size} objetos. ¡Sigue contando!"
+                    },
                     style = MaterialTheme.typography.body2,
                     color = Color(0xFF46A302),
+                    textAlign = TextAlign.Center,
                 )
             }
             if (levelId == "1.6") {
@@ -153,46 +154,51 @@ fun LessonScreen(
                 onObjectTapped = { index ->
                     if (objectCount == 0) {
                         viewModel.explainZero()
-                    } else {
-                        // Evita contar el mismo índice dos veces
-                        if (!countedIndices.contains(index)) {
-                            // Marcar este índice como contado
-                            viewModel.marcarComoContado(index)
-                            objectsTapped = countedIndices.size
-                            
-                            // Si se presiona "Contar de nuevo", reiniciar todo
-                            if (showResetButton && index == -1) {
-                                viewModel.reiniciarConteo()
-                                objectsTapped = 0
-                                countedIndices = emptySet()
-                            }
-                        }
+                    } else if (index !in countedIndices) {
+                        countedIndices = countedIndices + index
+                        viewModel.onObjectTapped(index + 1)
                     }
                 },
                 onStageElementTapped = { value -> viewModel.onStageElementTapped(value) },
             )
         }
-        // Mostrar botón "Contar de nuevo" cuando hay objetos ya contados
         if (showResetButton) {
-            Spacer(Modifier.height(8.dp))
             Button(
-                onClick = {
-                    viewModel.reiniciarConteo()
-                    objectsTapped = 0
-                    countedIndices = emptySet()
-                },
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                colors = ButtonDefaults.backgroundColor(
-                    defaultColor = Color(0xFFF57C00),
-                    pressedColor = Color(0xFFE65100),
-                ),
+                onClick = { countedIndices = emptySet() },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                colors = ButtonDefaults.buttonColors(backgroundColor = Color(0xFFF57C00)),
             ) {
                 Text(
                     "Contar de nuevo",
                     style = MaterialTheme.typography.body1,
                     color = Color.White,
-                    textAlign = Center,
+                    textAlign = TextAlign.Center,
                 )
             }
         }
     }
+}
+
+/** Tarjeta simple con lo que Haru dice y la acción concreta en la pizarra. */
+@Composable
+private fun PedagogicalCoach(title: String, bubble: String, action: String) {
+    if (title.isBlank() && bubble.isBlank() && action.isBlank()) return
+    Card(
+        shape = RoundedCornerShape(18.dp),
+        backgroundColor = Color(0xFFE7F4FF),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+    ) {
+        Column(Modifier.padding(14.dp)) {
+            if (title.isNotBlank()) {
+                Text(title, style = MaterialTheme.typography.subtitle1, color = Color(0xFF1CB0F6))
+            }
+            if (bubble.isNotBlank()) {
+                Text(bubble, style = MaterialTheme.typography.body1, color = Color(0xFF333333))
+            }
+            if (action.isNotBlank()) {
+                Spacer(Modifier.height(4.dp))
+                Text(action, style = MaterialTheme.typography.caption, color = Color(0xFF666666))
+            }
+        }
+    }
+}

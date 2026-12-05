@@ -4,32 +4,30 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.haru.math.domain.curriculum.CurriculumRepository
 import com.haru.math.domain.curriculum.LevelId
+import com.haru.math.domain.math.EvaluationResult
 import com.haru.math.domain.math.Exercise
-import com.haru.math.domain.math.VisualKind
+import com.haru.math.domain.math.MathEvaluationEngine
 import com.haru.math.domain.progress.ProgressRepository
 import com.haru.math.domain.tutor.AvatarController
 import com.haru.math.domain.tutor.HaruEmotion
 import com.haru.math.domain.tutor.HaruPromptBuilder
-import com.haru.math.domain.tutor.TutorClient
-import com.haru.math.domain.tutor.TutorContext
 import com.haru.math.domain.tutor.TutorReply
-import com.haru.math.domain.tutor.VoiceOutput
-import com.haru.math.ui.screens.LessonScreenKt.countedIndices
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.launch
+import java.util.UUID
 
 data class LessonUiState(
     val exercise: Exercise? = null,
+    val result: EvaluationResult? = null,
+    val tutorReply: TutorReply? = null,
     val lessonTotal: Int = 50,
     val levelTitle: String = "",
     val levelGoal: String = "",
     val stageActionPrompt: String = "",
     val tapNarrationTemplates: List<String> = emptyList(),
     val objetosContados: Int = 0,
+    val solvedInLesson: Int = 0,
+    val lessonCompleted: Boolean = false,
     /** Índices ya contados para evitar repeticiones en el conteo táctil. */
     val countedIndices: Set<Int> = emptySet(),
     /** UUID único para esta instancia del ejercicio (evita que LaunchedEffect se congele). */
@@ -41,30 +39,24 @@ data class LessonUiState(
 /** Modelo ViewModel para la pantalla de lección principal. */
 class LessonViewModel(
     private val curriculum: CurriculumRepository,
-    private val avatar: AvatarController?,
+    private val math: MathEvaluationEngine,
     private val progress: ProgressRepository?,
+    private val avatar: AvatarController?,
+    private val promptBuilder: HaruPromptBuilder = HaruPromptBuilder(),
 ) : ViewModel() {
 
     var state by mutableStateOf(LessonUiState())
         private set
 
-    init {
-        // Cargar estado guardado si existe
-        progress?.loadLessonState().let { savedState ->
-            if (savedState != null) {
-                state = savedState
-            }
-        }
-    }
-
     /** Cargar un nivel específico. */
     fun loadLevel(levelIdRaw: String) {
         val levelId = LevelId.from(levelIdRaw)
         val spec = curriculum.levelSpec(levelId) ?: return
-        val exercise = curriculum.generateExercise(spec, 0)
+        val exercise = math.generate(spec, 0)
 
         state = LessonUiState(
             exercise = exercise,
+            lessonTotal = spec.exercisesRequired,
             levelTitle = spec.title,
             levelGoal = promptBuilder.friendlyGoal(levelId.level, spec.operation.name),
             stageActionPrompt = exercise.pedagogy.stageActionPrompt,
@@ -80,12 +72,9 @@ class LessonViewModel(
 
     /** Marca un objeto como contado y actualiza el total. */
     fun marcarObjetoContado(index: Int) {
-        var newIndices = state.countedIndices
-        if (!newIndices.contains(index)) {
-            newIndices = newIndices + index
-            val newCount = newIndices.size
-            state = state.copy(countedIndices = newIndices, objetosContados = newCount)
-        }
+        if (index in state.countedIndices) return
+        val newIndices = state.countedIndices + index
+        state = state.copy(countedIndices = newIndices, objetosContados = newIndices.size)
     }
 
     /** Reinicia el conteo de objetos (borra todos los índices contados). */
@@ -94,28 +83,24 @@ class LessonViewModel(
     }
 
     /** Genera un UUID único para esta instancia del ejercicio. */
-    private fun generateExerciseUuid(): String {
-        import java.util.UUID
-        return UUID.randomUUID().toString()
-    }
+    private fun generateExerciseUuid(): String = UUID.randomUUID().toString()
 
-    /** Obtiene el siguiente ejercicio asegurando que el expectedAnswer no sea igual al anterior. */
+    /** Obtiene el siguiente ejercicio asegurando que la respuesta no sea igual a la anterior. */
     fun proximoEjercicio(attempt: Int = 1) {
         val previous = state.exercise ?: return
         val levelId = previous.levelId
         val spec = curriculum.levelSpec(levelId) ?: return
 
-        var candidate = curriculum.generateExercise(spec, attempt)
-
-        // ShuffleBag-like: asegurar que expectedAnswer sea distinto al anterior
+        var candidate = math.generate(spec, attempt)
         for (offset in 1..6) {
             if (candidate.expectedResult != state.previousExpectedAnswer) break
-            candidate = curriculum.generateExercise(spec, attempt + offset)
+            candidate = math.generate(spec, attempt + offset)
         }
 
-        // Generar nuevo UUID para evitar congelamiento LaunchedEffect
         state = state.copy(
             exercise = candidate,
+            result = null,
+            tutorReply = null,
             objetosContados = 0,
             countedIndices = emptySet(),
             exerciseUuid = generateExerciseUuid(),
@@ -129,12 +114,12 @@ class LessonViewModel(
     fun checkAnswer(answer: String) {
         val exercise = state.exercise ?: return
         val result = math.evaluate(exercise, answer)
-        val solved = if (result.correct) state.objetosContados + 1 else state.objetosContados
+        val solved = if (result.correct) state.solvedInLesson + 1 else state.solvedInLesson
         val completed = solved >= state.lessonTotal
 
         val emotion = when {
             !result.correct -> HaruEmotion.EMPATIA_SUAVE
-            completed && (exercise.levelId.level == 50 || /* es último nivel */ true) -> HaruEmotion.CELEBRACION_NIVEL
+            completed -> HaruEmotion.CELEBRACION_NIVEL
             else -> HaruEmotion.EUFORIA
         }
 
@@ -149,26 +134,21 @@ class LessonViewModel(
         state = state.copy(
             result = result,
             tutorReply = TutorReply(emotion, feedback),
-            objetosContados = solved,
+            solvedInLesson = solved,
+            lessonCompleted = completed,
         )
 
-        // Hablar retroalimentación
+        if (completed) {
+            val nodeId = curriculum.nodeFor(exercise.levelId)?.id
+            if (nodeId != null) progress?.markComplete(nodeId)
+        }
+
         avatar?.setEmotion(emotion)
-        // ... hablar feedback
     }
 
-    /** Reinicia el lección completa. */
+    /** Reinicia la lección completa. */
     fun reiniciarLeccion() {
         state = LessonUiState()
         avatar?.setEmotion(HaruEmotion.ANIMO_CURIOSO)
-    }
-
-    private fun withSign(value: String, negative: Boolean): String {
-        val base = value.trimStart('-')
-        return if (negative && base.isNotBlank()) "-$base" else base
-    }
-
-    private companion object {
-        const val DEBUG_TAG = "LessonViewModel"
     }
 }

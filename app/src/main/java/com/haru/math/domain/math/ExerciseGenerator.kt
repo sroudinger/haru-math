@@ -1,8 +1,9 @@
 package com.haru.math.domain.math
 
 import com.haru.math.domain.curriculum.CurriculumSpeechCatalog
+import com.haru.math.domain.curriculum.LevelId
 import com.haru.math.domain.curriculum.LevelSpec
-import com.haru.math.domain.math.Operation
+import com.haru.math.domain.curriculum.Operation
 import kotlin.random.Random
 
 /**
@@ -137,105 +138,41 @@ class ExerciseGenerator {
             prompt = prompt,
             visual = VisualSpec(VisualKind.COUNT_OBJECTS, count = count, label = "$count"),
             expected = "$count",
-            steps = listOf("Toca cada objeto mientras cuentas en voz alta.", "Hay $count objetos.", "El símbolo es $count."),
-            operands = listOf(count),
-            hints = listOf("Empieza por la izquierda y no te saltes ningún objeto."),
-        )
-    }
-
-    private fun sequence(spec: LevelSpec, random: Random): Exercise {
-        // Usa una ShuffleBag para asegurar que el ejercicio actual sea diferente al anterior
-        val previousExerciseId = ExerciseGenerator.previousExerciseIdRef?.value
-        val bag = ShuffleBag(
-            listOf("seq-${0}", "seq-${1}", "seq-${2}", "seq-${3}", "seq-${4}", "seq-${5}"),
-            previousExerciseId
-        )
-        val selectedId = bag.next()
-        
-        val descending = random.nextBoolean()
-        val start = random.nextInt(0, 6)
-        val values = if (descending) (start + 4 downTo start).toList() else (start..start + 4).toList()
-        val hidden = values.indices.random(random)
-        val visible = values.filterIndexed { index, _ -> index != hidden }
-        val missing = values[hidden]
-        return build(
-            spec = spec, id = selectedId, operation = Operation.COUNT,
-            prompt = "Completa la secuencia: ${visible.joinToString(", ")}, __",
-            visual = VisualSpec(VisualKind.COUNT_OBJECTS, count = missing, label = visible.joinToString(", ")),
-            expected = "$missing",
             steps = listOf(
-                "Los números van ${if (descending) "hacia atrás" else "hacia delante"} de uno en uno.",
-                "Entre ${visible[hidden.coerceAtMost(visible.lastIndex)]} y el siguiente falta $missing.",
-                "Escribe $missing.",
+                "Toca cada objeto mientras cuentas en voz alta.",
+                "Hay $count objetos.",
+                "El símbolo es $count.",
             ),
-            operands = listOf(missing),
-            hints = listOf("Cuenta en voz alta los números que ves."),
-        )
-    }
-
-    // ShuffleBag para evitar ejercicios repetitivos seguidos
-    private val previousExerciseIdRef = mutableRefOf<String?>(null)
-
-    private fun ShuffleBag(
-        val items: List<String>,
-        val previousId: String?,
-    ): next() : String {
-        val available = items.filter { it != previousId }
-        val selected = if (available.isNotEmpty()) {
-            available.random(random)
-        } else {
-            // Si solo queda el previous, permitilo pero limpia la historia
-            items.random(random)
-        }
-        previousExerciseIdRef.value = selected
-        return selected
-    }
-
-    private fun mutableRefOf[T](initialValue: T): kotlin.coroutines.Ref<T> = object : kotlin.coroutines.Ref<T> {
-        override var value: T = initialValue
-    }
-
-    private fun mutableRefOf(initialValue: T): kotlin.coroutines.Ref<T> = object : kotlin.coroutines.Ref<T> {
-        override var value: T = initialValue
-    }
-
-    // Método auxiliar: next() no es miembro de Ref, usaremos una clase separada
-
-    // Método auxiliar inline con reified
-    private inline fun <reified T> Random.nextRandom(): T = random.nextT()
-
-    // ---------- Unidad 1 (continuación) ----------
-
-    private fun counting(
-        spec: LevelSpec, values: List<Int>, random: Random, prompt: String,
-    ): Exercise {
-        val count = values.random(random)
-        return build(
-            spec = spec, id = "count-$count", operation = Operation.COUNT,
-            prompt = prompt,
-            visual = VisualSpec(VisualKind.COUNT_OBJECTS, count = count, label = "$count"),
-            expected = "$count",
-            steps = listOf("Toca cada objeto mientras cuentas en voz alta.", "Hay $count objetos.", "El símbolo es $count."),
             operands = listOf(count),
             hints = listOf("Empieza por la izquierda y no te saltes ningún objeto."),
         )
     }
 
     private fun sequence(spec: LevelSpec, random: Random): Exercise {
-        val descending = random.nextBoolean()
-        val start = random.nextInt(0, 6)
-        val values = if (descending) (start + 4 downTo start).toList() else (start..start + 4).toList()
-        val hidden = values.indices.random(random)
+        val missing = (0..5).random(random)
+        val ascending = random.nextBoolean()
+        val start = if (ascending) {
+            (missing - random.nextInt(0, 5)).coerceIn(0, 5)
+        } else {
+            (missing + random.nextInt(0, 5)).coerceIn(4, 9)
+        }
+        val values = if (ascending) {
+            (start..start + 4).toList()
+        } else {
+            (start downTo start - 4).toList()
+        }
+        val hidden = values.indexOf(missing).coerceAtLeast(0)
         val visible = values.filterIndexed { index, _ -> index != hidden }
-        val missing = values[hidden]
+        val neighbour = values.getOrNull((hidden - 1).coerceAtLeast(0)) ?: values.first()
+
         return build(
             spec = spec, id = "seq-$missing", operation = Operation.COUNT,
             prompt = "Completa la secuencia: ${visible.joinToString(", ")}, __",
             visual = VisualSpec(VisualKind.COUNT_OBJECTS, count = missing, label = visible.joinToString(", ")),
             expected = "$missing",
             steps = listOf(
-                "Los números van ${if (descending) "hacia atrás" else "hacia delante"} de uno en uno.",
-                "Entre ${visible[hidden.coerceAtMost(visible.lastIndex)]} y el siguiente falta $missing.",
+                "Los números van ${if (ascending) "hacia delante" else "hacia atrás"} de uno en uno.",
+                "Después de $neighbour falta $missing.",
                 "Escribe $missing.",
             ),
             operands = listOf(missing),
@@ -243,24 +180,82 @@ class ExerciseGenerator {
         )
     }
 
-    // ---------- Unidad 1 (continuación) ----------
-
-    private fun counting(
-        spec: LevelSpec, values: List<Int>, random: Random, prompt: String,
-    ): Exercise {
-        val count = values.random(random)
+    private fun exactTens(spec: LevelSpec, random: Random): Exercise {
+        val tens = random.nextInt(1, 10)
+        val value = tens * 10
         return build(
-            spec = spec, id = "count-$count", operation = Operation.COUNT,
-            prompt = prompt,
-            visual = VisualSpec(VisualKind.COUNT_OBJECTS, count = count, label = "$count"),
-            expected = "$count",
-            steps = listOf("Toca cada objeto mientras cuentas en voz alta.", "Hay $count objetos.", "El símbolo es $count."),
-            operands = listOf(count),
-            hints = listOf("Empieza por la izquierda y no te saltes ningún objeto."),
+            spec = spec, id = "tens-$value", operation = Operation.PLACE_VALUE,
+            prompt = "¿Cuánto valen $tens barras de diez?",
+            visual = VisualSpec(VisualKind.TENS_ONES, valueA = value, count = value, label = "$tens decenas"),
+            expected = "$value",
+            steps = listOf(
+                "Cada barra azul vale 10.",
+                "$tens × 10 = $value.",
+                "El número es $value.",
+            ),
+            operands = listOf(tens),
+            hints = listOf("Cuenta de diez en diez."),
         )
     }
 
-    // ... (resto de métodos continuan igual, solo agregué la función sequence con ShuffleBag arriba) ...
+    private fun twoDigit(spec: LevelSpec, random: Random, min: Int): Exercise {
+        val value = random.nextInt(min.coerceIn(10, 99), 100)
+        val tens = value / 10
+        val units = value % 10
+        return build(
+            spec = spec, id = "two-$value", operation = Operation.PLACE_VALUE,
+            prompt = "¿Qué número forman $tens decenas y $units unidades?",
+            visual = VisualSpec(
+                VisualKind.TENS_ONES,
+                valueA = tens * 10,
+                valueB = units,
+                count = value,
+                label = "$tens decenas + $units unidades",
+            ),
+            expected = "$value",
+            steps = listOf(
+                "$tens decenas valen ${tens * 10}.",
+                "Añades $units unidades.",
+                "El número es $value.",
+            ),
+            operands = listOf(tens, units),
+            hints = listOf("La decena va a la izquierda y la unidad a la derecha."),
+        )
+    }
+
+    private fun labPlaceValue(spec: LevelSpec, random: Random): Exercise {
+        val value = random.nextInt(1, 100)
+        val tens = value / 10
+        val units = value % 10
+        return build(
+            spec = spec, id = "lab-place-$value", operation = Operation.PLACE_VALUE,
+            prompt = "Dibuja $value con barras de 10 y cubos de 1. ¿Cuántos usas?",
+            visual = VisualSpec(
+                VisualKind.TENS_ONES,
+                valueA = tens * 10,
+                valueB = units,
+                count = value,
+                label = "$tens barras y $units cubos",
+            ),
+            expected = "$value",
+            steps = listOf(
+                "Necesitas $tens barras de diez.",
+                "Sobran $units cubos de uno.",
+                "Juntos forman $value.",
+            ),
+            operands = listOf(tens, units),
+            hints = listOf("Cambia una barra por diez cubos para comprobar."),
+        )
+    }
+
+    private fun chestUnit1(spec: LevelSpec, attempt: Int): Exercise {
+        val random = Random(seedOf(spec.levelNumber, attempt))
+        return when (attempt % 3) {
+            0 -> counting(spec, (0..5).toList(), random, "Reto de conteo: ¿cuántos objetos hay?")
+            1 -> sequence(spec, random)
+            else -> twoDigit(spec, random, min = 11)
+        }
+    }
 
     // ---------- Unidad 2 ----------
 
@@ -416,7 +411,7 @@ class ExerciseGenerator {
             prompt = "Tienes $a fichas y quitas $b. ¿Cuántas quedan?",
             visual = VisualSpec(VisualKind.COUNT_OBJECTS, valueA = a, valueB = b, count = result),
             expected = "$result",
-            steps = listOf("Empiezas con $a fichas.", "Quitas $b.", "Quedan $result.",
+            steps = listOf("Empiezas con $a fichas.", "Quitas $b.", "Quedan $result."),
             operands = listOf(a, b),
             hints = listOf("Tapa las fichas que quitas y cuenta las demás."),
         )
@@ -558,19 +553,6 @@ class ExerciseGenerator {
             operands = listOf(position),
             hints = listOf("Cuenta los pasos desde el cero."),
         )
-    }
-
-    private fun labNumberLine(spec: LevelSpec, random: Random): Exercise {
-        val position = random.nextInt(-10, 11)
-        return build(
-            spec = spec, id = "lab-line-$position", operation = Operation.SUB,
-            prompt = "Lleva la ficha a $position en la recta de -10 a +10. ¿Dónde está?",
-            visual = VisualSpec(VisualKind.NUMBER_LINE, count = position, valueA = position, label = "$position"),
-            expected = "$position",
-            steps = listOf("El cero está en el centro.", "A la derecha son positivos y a la izquierda negativos.", "La ficha queda en $position."),
-            operands = listOf(position),
-            hints = listOf("Cuenta los pasos desde el cero."),
-        }
     }
 
     private fun chestUnit3(spec: LevelSpec, random: Random, attempt: Int): Exercise = when (attempt % 3) {
@@ -715,7 +697,7 @@ class ExerciseGenerator {
             expected = "$quotient",
             steps = listOf("Arriba o a la izquierda está el dividendo: $dividend.", "Abajo o a la derecha está el divisor: $divisor.", "$dividend entre $divisor es $quotient."),
             operands = listOf(dividend, divisor),
-            hints = listOf("La raya horizontal también es una división.",
+            hints = listOf("La raya horizontal también es una división."),
         )
     }
 
@@ -755,7 +737,7 @@ class ExerciseGenerator {
             prompt = "Corta el pastel en $denominator partes y colorea $numerator. Escribe la fracción.",
             visual = VisualSpec(VisualKind.PIE, parts = denominator, selectedParts = numerator, label = "$numerator/$denominator"),
             expected = "$numerator/$denominator",
-            steps = listOf("El denominador es $denominador.", "El numerador es $numerador.", "También es $numerador ÷ $denominador y su inverso $denominador × $numerador."),
+            steps = listOf("El denominador es $denominator.", "El numerador es $numerator.", "También es $numerator ÷ $denominator y su inverso $denominator × $numerator."),
             operands = listOf(numerator, denominator),
             hints = listOf("Dibuja la raya entre numerador y denominador."),
         )

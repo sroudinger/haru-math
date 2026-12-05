@@ -103,39 +103,23 @@ class ParentalSettingsStore(context: Context) {
         }
         // Migrar onboarding infantil si existe
         if (legacyPrefs.contains(KEY_ONBOARDING_NOMBRE)) {
-            val nombre = legacyPrefs.getString(KEY_ONBOARDING_NOMBRE, "")
-            val edad = legacyPrefs.getString(KEY_ONBOARDING_EDAD)?.parseInt() ?: null
+            val nombre = legacyPrefs.getString(KEY_ONBOARDING_NOMBRE, "").orEmpty()
+            val edad = legacyPrefs.getString(KEY_ONBOARDING_EDAD, null)?.toIntOrNull()
             saveOnboardingInfantil(nombre, edad)
-            editor?.apply()
         }
     }
 
-    private fun seedFromBuildConfigIfEmpty() {
-        if (prefs.getString(KEY_GEMINI, null) == null && BuildConfig.DEFAULT_GEMINI_API_KEY.isNotBlank()) {
-            saveGeminiApiKey(BuildConfig.DEFAULT_GEMINI_API_KEY)
-        }
-        if (prefs.getString(KEY_ELEVEN, null) == null && BuildConfig.DEFAULT_ELEVENLABS_API_KEY.isNotBlank()) {
-            saveElevenLabsApiKey(BuildConfig.DEFAULT_ELEVENLABS_API_KEY)
-        }
-        val defaultVoice = defaultVoiceId()
-        if (prefs.getString(KEY_VOICE, null) == null && defaultVoice.isNotBlank()) {
-            saveElevenLabsVoiceId(defaultVoice)
-        }
-        if (prefs.getString(KEY_VOICE_MODE, null) == null &&
-            prefs.getString(KEY_ELEVEN, null).orEmpty().isNotBlank() && defaultVoice.isNotBlank()) {
-            saveVoiceMode(VoiceMode.ELEVEN_LABS)
-        }
-        if (!prefs.contains(KEY_USE_ELEVEN_TTS)) {
-            prefs.edit().putBoolean(KEY_USE_ELEVEN_TTS, voiceMode() == VoiceMode.ELEVEN_LABS).apply()
-        }
-        // Migrar onboarding infantil si existe
-        if (legacyPrefs.contains(KEY_ONBOARDING_NOMBRE)) {
-            val nombre = legacyPrefs.getString(KEY_ONBOARDING_NOMBRE, "")
-            val edad = legacyPrefs.getString(KEY_ONBOARDING_EDAD)?.parseInt() ?: null
-            saveOnboardingInfantil(nombre, edad)
-            editor?.apply()
-        }
-    }
+    fun geminiApiKey(): String = prefs.getString(KEY_GEMINI, "").orEmpty()
+
+    fun elevenLabsApiKey(): String = prefs.getString(KEY_ELEVEN, "").orEmpty()
+
+    fun elevenLabsVoiceId(): String =
+        prefs.getString(KEY_VOICE, null)?.let(::normalizedVoiceId) ?: defaultVoiceId()
+
+    fun voiceMode(): VoiceMode = VoiceMode.fromStored(prefs.getString(KEY_VOICE_MODE, null))
+
+    fun useElevenLabsTts(): Boolean =
+        prefs.getBoolean(KEY_USE_ELEVEN_TTS, voiceMode() == VoiceMode.ELEVEN_LABS)
 
     fun snapshot(): ParentalSettingsSnapshot = ParentalSettingsSnapshot(
         geminiApiKey = geminiApiKey(),
@@ -145,16 +129,16 @@ class ParentalSettingsStore(context: Context) {
         useElevenLabsTts = useElevenLabsTts(),
         pinConfigured = prefs.getString(KEY_PIN_HASH, null) != null,
         onboardingComplete = prefs.getBoolean(KEY_ONBOARDING_DONE, false),
-        onboardingInfantilNombre = onboardingInfantilNombre,
-        onboardingInfantilEdad = onboardingInfantilEdad,
-        onboardingInfantilCompleto = onboardingInfantilCompleto,
+        onboardingInfantilNombre = onboardingInfantilNombre(),
+        onboardingInfantilEdad = onboardingInfantilEdad(),
+        onboardingInfantilCompleto = onboardingInfantilCompleto(),
     )
 
     /** Devuelve el nombre guardado en onboarding infantil, o vacío si no hay. */
     fun onboardingInfantilNombre(): String = prefs.getString(KEY_ONBOARDING_NOMBRE, "").orEmpty()
 
     /** Devuelve la edad guardada en onboarding infantil, o null si no hay. */
-    fun onboardingInfantilEdad(): Int? = prefs.getString(KEY_ONBOARDING_EDAD)?.parseInt()
+    fun onboardingInfantilEdad(): Int? = prefs.getString(KEY_ONBOARDING_EDAD, null)?.toIntOrNull()
 
     /** Devuelve si el onboarding infantil está completo. */
     fun onboardingInfantilCompleto(): Boolean = prefs.getBoolean(KEY_ONBOARDING_COMPLETO, false)
