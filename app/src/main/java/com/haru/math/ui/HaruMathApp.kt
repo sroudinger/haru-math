@@ -80,7 +80,7 @@ fun HaruMathApp(container: AppContainer) {
         ActivityResultContracts.RequestPermission(),
     ) { granted ->
         if (granted) startDirectVoice()
-        else if (screen is Screen.Exercise) container.exerciseViewModel.onVoicePermissionDenied()
+        else if (screen is Screen.Exercise) container.lessonViewModel.onVoicePermissionDenied()
     }
 
     val onAvatarTapped: () -> Unit = {
@@ -192,7 +192,7 @@ fun HaruMathApp(container: AppContainer) {
             )
 
             is Screen.Exercise -> LessonScreen(
-                viewModel = container.exerciseViewModel,
+                viewModel = container.lessonViewModel,
                 levelIdRaw = current.levelId,
                 streak = streak,
                 stars = stars,
@@ -245,7 +245,7 @@ fun HaruMathApp(container: AppContainer) {
                 onOpenLevel = { levelNumber ->
                     val raw = container.curriculum.levelSpec(levelNumber)?.levelId?.raw
                     if (raw != null) {
-                        container.exerciseViewModel.load(raw)
+                        container.lessonViewModel.loadLevel(raw)
                         loadedExercise = raw
                         screen = Screen.Exercise(raw)
                         showSettings = false

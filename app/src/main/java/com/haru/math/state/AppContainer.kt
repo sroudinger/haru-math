@@ -24,9 +24,11 @@ import com.haru.math.domain.curriculum.CurriculumRepository
 import com.haru.math.domain.lab.LabNarrator
 import com.haru.math.domain.math.MathEvaluationEngine
 import com.haru.math.domain.progress.LearningIdentity
+import com.haru.math.domain.repository.CurriculumCatalogRepository
 import com.haru.math.domain.tutor.HaruEmotion
 import com.haru.math.domain.tutor.HaruPromptBuilder
 import com.haru.math.domain.tutor.TutorContext
+import com.haru.math.domain.tutor.VoiceOutput
 import com.haru.math.graphics.InkRecognizers
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -149,6 +151,15 @@ class AppContainer(context: Context) {
         learningRecorder = learningRecorder,
     )
     val labViewModel = LabViewModel(curriculum, labNarrator, avatarController, voice, promptBuilder)
+    val lessonViewModel = LessonViewModel(
+        curriculum = curriculum,
+        catalog = curriculumCatalogRepository,
+        math = math,
+        progress = progress,
+        learningRecorder = learningRecorder,
+        avatar = avatarController,
+        voice = voice,
+    )
 
     init {
         // El catálogo se siembra una sola vez; los IDs estables hacen la siembra idempotente.

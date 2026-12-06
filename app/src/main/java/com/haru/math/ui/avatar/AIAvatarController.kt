@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import com.haru.math.domain.model.FramingMode
+import com.haru.math.domain.tutor.HaruPresentationDirective
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
@@ -62,8 +63,15 @@ class AIAvatarController {
     private val _framing = mutableStateOf(FramingState())
     val framing: FramingState get() = _framing.value
 
+    private val _presentationDirective = mutableStateOf(HaruPresentationDirective.NORMAL_SIDE)
+    val presentationDirective: HaruPresentationDirective get() = _presentationDirective.value
+
     fun setFraming(mode: FramingMode?) {
         _framing.value = _framing.value.copy(mode = mode)
+    }
+
+    fun setPresentationDirective(directive: HaruPresentationDirective) {
+        _presentationDirective.value = directive
     }
 
     // --- Salidas animadas (renderer) ---

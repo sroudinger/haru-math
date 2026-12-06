@@ -37,6 +37,7 @@ import com.haru.math.data.avatar.AvatarAssetDiscovery
 import com.haru.math.data.avatar.AvatarAssetRepository
 import com.haru.math.data.avatar.CubismAvatarHost
 import com.haru.math.domain.model.FramingMode
+import com.haru.math.domain.tutor.HaruPresentationDirective
 import com.haru.math.graphics.HaruBlue
 import com.haru.math.graphics.HaruCoral
 import com.haru.math.graphics.HaruGreen
@@ -44,7 +45,7 @@ import com.haru.math.graphics.HaruInk
 import com.haru.math.graphics.HaruYellow
 import com.haru.math.graphics.avatar.AvatarFrame
 import com.haru.math.graphics.avatar.toAiAvatarTarget
-import com.haru.math.state.AvatarControllerImpl
+import com.haru.math.domain.tutor.AvatarController
 
 /** Estados del ciclo de voz directa al tocar a Haru. */
 enum class HaruInteractionState { IDLE, LISTENING, SPEAKING }
@@ -58,7 +59,7 @@ enum class HaruInteractionState { IDLE, LISTENING, SPEAKING }
  */
 @Composable
 fun HaruAvatarWidget(
-    controller: AvatarControllerImpl,
+    controller: AvatarController,
     interactionState: HaruInteractionState,
     micRmsLevel: Float,
     onAvatarTapped: () -> Unit,
@@ -76,6 +77,7 @@ fun HaruAvatarWidget(
     val amplitude by controller.mouthAmplitude.collectAsState()
     val gaze by controller.eyeTarget.collectAsState()
     val framing = framingMode
+    val presentationDirective by controller.presentationDirective.collectAsState()
 
     val aiController = remember { AIAvatarController() }
     val assets = rememberHaruAvatarAssets()
@@ -92,6 +94,9 @@ fun HaruAvatarWidget(
     // Sincroniza encuadre pedagógico al controlador de animación
     LaunchedEffect(framing) {
         aiController.setFraming(framing)
+    }
+    LaunchedEffect(presentationDirective) {
+        aiController.setPresentationDirective(presentationDirective)
     }
     // Evita problemas de inferencia de tipo cross-file: usa estados separados.
     var framingZoom by remember { mutableStateOf(1f) }
@@ -116,6 +121,12 @@ fun HaruAvatarWidget(
             FramingMode.DIRECT -> (-2f)
             else -> (-4f)
         }
+    }
+
+    // Modo solo mano (CORNER_HAND_ONLY) para conteo con dedos
+    var showOnlyHand by remember { mutableStateOf(false) }
+    LaunchedEffect(presentationDirective) {
+        showOnlyHand = (presentationDirective == HaruPresentationDirective.CORNER_HAND_ONLY)
     }
 
     // Solo rearmamos la pose cuando cambia la intención, no en cada frame.
@@ -182,19 +193,30 @@ fun HaruAvatarWidget(
                     update = { it.bind(legacyFrame) },
                     modifier = Modifier.matchParentSize(),
                 )
-                useNewRig -> HaruAvatar25D(
-                    controller = aiController,
-                    assets = assets,
-                    modifier = Modifier
-                        .matchParentSize()
-                        .graphicsLayer {
-                            scaleX = avatarZoom * framingZoom
-                            scaleY = avatarZoom * framingZoom
-                            translationX = (avatarTranslationX.toPx() + framingTranslationX)
-                            translationY = (avatarTranslationY.toPx() + framingTranslationY)
-                        },
-                    onAvatarTapped = onAvatarTapped,
-                )
+                useNewRig -> {
+                    // Ajusta escala y posición según directiva de presentación
+                    val directiveParams = when (presentationDirective) {
+                        HaruPresentationDirective.FULL_SCREEN_FOCUS -> Triple(1.3f, 0f, -50f)
+                        HaruPresentationDirective.CORNER_HAND_ONLY -> Triple(0.6f, 20f, 30f)
+                        else -> Triple(1f, 0f, 0f) // NORMAL_SIDE
+                    }
+                    val directiveScale = directiveParams.first
+                    val directiveTx = directiveParams.second
+                    val directiveTy = directiveParams.third
+                    HaruAvatar25D(
+                        controller = aiController,
+                        assets = assets,
+                        modifier = Modifier
+                            .matchParentSize()
+                            .graphicsLayer {
+                                scaleX = avatarZoom * framingZoom * directiveScale
+                                scaleY = avatarZoom * framingZoom * directiveScale
+                                translationX = (avatarTranslationX.toPx() + framingTranslationX + directiveTx)
+                                translationY = (avatarTranslationY.toPx() + framingTranslationY + directiveTy)
+                            },
+                        onAvatarTapped = onAvatarTapped,
+                    )
+                }
                 inventory.hasRig -> PaperdollAvatar(
                     frame = legacyFrame,
                     inventory = inventory,

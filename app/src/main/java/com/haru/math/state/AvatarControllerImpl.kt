@@ -3,6 +3,7 @@ package com.haru.math.state
 import com.haru.math.domain.model.FramingMode
 import com.haru.math.domain.tutor.AvatarController
 import com.haru.math.domain.tutor.HaruEmotion
+import com.haru.math.domain.tutor.HaruPresentationDirective
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -10,19 +11,22 @@ import kotlinx.coroutines.flow.StateFlow
 class AvatarControllerImpl : AvatarController {
 
     private val _emotion = MutableStateFlow(HaruEmotion.EXPLICANDO)
-    val emotion: StateFlow<HaruEmotion> = _emotion
+    override val emotion: StateFlow<HaruEmotion> = _emotion
 
     private val _mouthAmplitude = MutableStateFlow(0f)
-    val mouthAmplitude: StateFlow<Float> = _mouthAmplitude
+    override val mouthAmplitude: StateFlow<Float> = _mouthAmplitude
 
     private val _eyeTarget = MutableStateFlow(0f to 0f)
-    val eyeTarget: StateFlow<Pair<Float, Float>> = _eyeTarget
+    override val eyeTarget: StateFlow<Pair<Float, Float>> = _eyeTarget
 
     private val _listening = MutableStateFlow(false)
-    val listening: StateFlow<Boolean> = _listening
+    override val listening: StateFlow<Boolean> = _listening
 
     private val _framing = MutableStateFlow<FramingMode?>(null)
-    val framing: StateFlow<FramingMode?> = _framing
+    override val framing: StateFlow<FramingMode?> = _framing
+
+    private val _presentationDirective = MutableStateFlow<HaruPresentationDirective>(HaruPresentationDirective.NORMAL_SIDE)
+    override val presentationDirective: StateFlow<HaruPresentationDirective> = _presentationDirective
 
     override fun setEmotion(emotion: HaruEmotion) {
         _emotion.value = emotion
@@ -42,5 +46,9 @@ class AvatarControllerImpl : AvatarController {
 
     override fun setFraming(mode: FramingMode?) {
         _framing.value = mode
+    }
+
+    override fun setPresentationDirective(directive: HaruPresentationDirective) {
+        _presentationDirective.value = directive
     }
 }

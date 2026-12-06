@@ -25,6 +25,9 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.sp
 import com.haru.math.ui.qaTag
 
 data class InkSubmission(
@@ -37,16 +40,23 @@ data class InkSubmission(
  * Pizarra táctil con tres niveles de andamiaje. Si la respuesta esperada es una
  * fracción, separa el trazo superior (numerador) del inferior (denominador) y
  * dibuja la raya de fracción para evitar ambigüedades con el reconocedor.
+ *
+ * Nuevos callbacks para motor de 5 condiciones:
+ * - onRedFlash: disparado tras fallo (350ms flash rojo)
+ * - onAutoErase: disparado para limpiar canvas automáticamente
  */
 @Composable
 fun TracingCanvas(
     scaffold: com.haru.math.domain.curriculum.ScaffoldLevel,
     expectedSymbol: String,
     clearSignal: Int,
+    isSingleDigit: Boolean = false,
     modifier: Modifier = Modifier,
     onStrokesChanged: (InkSubmission) -> Unit,
     onFingerMove: (InkPoint) -> Unit = {},
     onStrokeEnd: (InkSubmission) -> Unit = {},
+    onRedFlash: () -> Unit = {},
+    onAutoErase: () -> Unit = {},
 ) {
     var single by remember { mutableStateOf(emptyList<List<Offset>>()) }
     var numerator by remember { mutableStateOf(emptyList<List<Offset>>()) }
@@ -135,6 +145,7 @@ fun TracingCanvas(
                     // Óvalo vertical estilizado (ancho = 0.55 * alto) y sin flecha:
                     // el niño ve exactamente la forma que el recognizer espera.
                     drawDigitGuide(digit, Color(0xFFB7D9F2), 14f, dashed = true)
+                    // La consigna "No levantes el dedo" se muestra en la tarjeta PedagogicalCoach
                 }
 
                 com.haru.math.domain.curriculum.ScaffoldLevel.FAINT_HINT -> {

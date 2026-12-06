@@ -60,6 +60,29 @@ class CatalogExerciseFactory(
     }
 
     /**
+     * Resuelve hasta [limit] ejercicios distintos (por respuesta esperada) de una
+     * plantilla. Sirve para expandir un nivel en sus cinco condiciones: recorre
+     * las semillas de forma determinista en vez de depender de [resolve], cuya
+     * semilla avanza en bloques y puede repetir el mismo resultado.
+     */
+    fun resolveDistinct(template: ExerciseTemplate, limit: Int): List<Resolved> {
+        if (!supports(template) || limit <= 0) return emptyList()
+        val distinct = LinkedHashMap<String, Resolved>()
+        var seed = 0
+        val maxSeed = MAX_SAMPLES * MAX_ATTEMPTS
+        while (distinct.size < limit && seed < maxSeed) {
+            val values = resolveVariables(template, seed)
+            seed++
+            if (values == null) continue
+            if (!withinDeclaredRanges(template, values)) continue
+            if (!respectsArithmeticConstraints(template, values)) continue
+            val rendered = render(template, values) ?: continue
+            distinct.putIfAbsent(rendered.second, Resolved(values, rendered.first, rendered.second))
+        }
+        return distinct.values.toList()
+    }
+
+    /**
      * Construye un [Exercise] a partir del ejercicio base del generador, que
      * aporta andamiaje, pistas y pedagogía; la plantilla sustituye los valores,
      * el enunciado y la respuesta.
@@ -304,6 +327,7 @@ class CatalogExerciseFactory(
 
     private companion object {
         const val MAX_SAMPLES = 32
+        const val MAX_ATTEMPTS = 40
         val IDENTIFIER = Regex("[A-Za-z_][A-Za-z0-9_]*")
         val FUNCTIONS = setOf("max", "min", "abs")
     }
