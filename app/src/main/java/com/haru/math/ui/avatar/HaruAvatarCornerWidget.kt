@@ -72,7 +72,7 @@ fun HaruAvatarCornerWidget(
 
     Box(modifier = modifier) {
         if (isCollapsed) {
-            // Insignia circular 48 dp con rostro de Haru
+            // Insignia circular 48 dp: muestra rostro/busto real de Haru (recorte centrado).
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
@@ -80,35 +80,27 @@ fun HaruAvatarCornerWidget(
                     .size(badgeSize)
                     .zIndex(20f)
                     .clip(CircleShape)
-                    .background(Color(0xFF1CB0F6))
+                    .background(Color(0xFFFFF3C4))
                     .pointerInput(Unit) {
                         detectTapGestures(
                             onTap = { isCollapsed = false },
                             onLongPress = { onAvatarTapped() },
                         )
                     },
+                contentAlignment = Alignment.Center,
             ) {
-                Canvas(Modifier.size(badgeSize)) {
-                    val cx = size.width / 2f
-                    val cy = size.height / 2f
-                    val unit = size.minDimension
-
-                    // Ojos
-                    val eyeOffset = unit * 0.14f
-                    val eyeY = cy - unit * 0.08f
-                    listOf(-1f, 1f).forEach { side ->
-                        val eyeCenter = Offset(cx + side * eyeOffset, eyeY)
-                        drawCircle(Color.White, unit * 0.08f, eyeCenter)
-                        drawCircle(Color.Black, unit * 0.035f, eyeCenter.copy(y = eyeCenter.y + unit * 0.005f))
-                    }
-                    // Sonrisa
-                    drawLine(
-                        Color.White,
-                        Offset(cx - unit * 0.1f, cy + unit * 0.08f),
-                        Offset(cx + unit * 0.1f, cy + unit * 0.08f),
-                        unit * 0.025f,
-                    )
-                }
+                HaruAvatarWidget(
+                    controller = controller,
+                    interactionState = HaruInteractionState.IDLE,
+                    micRmsLevel = 0f,
+                    onAvatarTapped = { isCollapsed = false },
+                    modifier = Modifier.size(badgeSize).clip(CircleShape),
+                    pcmMouthProvider = null,
+                    avatarZoom = 1.9f,
+                    avatarTranslationX = 0.dp,
+                    avatarTranslationY = 14.dp,
+                    framingMode = com.haru.math.domain.model.FramingMode.ENCOURAGING,
+                )
             }
         } else {
             // Avatar expandido completo

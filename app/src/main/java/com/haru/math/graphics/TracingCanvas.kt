@@ -51,6 +51,7 @@ fun TracingCanvas(
     expectedSymbol: String,
     clearSignal: Int,
     isSingleDigit: Boolean = false,
+    showGhostGuide: Boolean = true,
     modifier: Modifier = Modifier,
     onStrokesChanged: (InkSubmission) -> Unit,
     onFingerMove: (InkPoint) -> Unit = {},
@@ -141,11 +142,14 @@ fun TracingCanvas(
         } else {
             when (scaffold) {
                 com.haru.math.domain.curriculum.ScaffoldLevel.FULL_TRACE -> {
-                    val digit = expectedSymbol.firstOrNull { it.isDigit() } ?: '0'
-                    // Óvalo vertical estilizado (ancho = 0.55 * alto) y sin flecha:
-                    // el niño ve exactamente la forma que el recognizer espera.
-                    drawDigitGuide(digit, Color(0xFFB7D9F2), 14f, dashed = true)
-                    // La consigna "No levantes el dedo" se muestra en la tarjeta PedagogicalCoach
+                    if (showGhostGuide) {
+                        val digit = expectedSymbol.firstOrNull { it.isDigit() } ?: '0'
+                        // Óvalo vertical estilizado (ancho = 0.55 * alto) y sin flecha:
+                        // el niño ve exactamente la forma que el recognizer espera.
+                        drawDigitGuide(digit, Color(0xFFB7D9F2), 14f, dashed = true)
+                        // La consigna "No levantes el dedo" se muestra en la tarjeta PedagogicalCoach
+                    }
+                    // Cuando showGhostGuide=false (conteo): pizarra en blanco, sin spoiler.
                 }
 
                 com.haru.math.domain.curriculum.ScaffoldLevel.FAINT_HINT -> {

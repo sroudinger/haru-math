@@ -58,10 +58,10 @@ class CurriculumRepository(
     private val levels: List<LevelSpec> = listOf(
         // UNIDAD 1 · El mundo mágico de los números
         level(1, 1, NodeType.LESSON, "Cero, uno y dos",
-            "Cuenta 0, 1 o 2 objetos procedurales y traza el símbolo sobre la silueta punteada.",
+            "Cuenta los objetos (0, 1 o 2) y luego traza el número con guía.",
             ScaffoldLevel.FULL_TRACE, 5, VisualAidType.COUNTING_OBJECTS, PhysicalToolHint.USE_FINGERS, Operation.COUNT),
         level(2, 1, NodeType.LESSON, "Tres, cuatro y cinco",
-            "Cuenta tocando 3, 4 o 5 objetos y traza el número con guía completa.",
+            "Cuenta los objetos (3, 4 o 5) y luego traza el número con guía.",
             ScaffoldLevel.FULL_TRACE, 5, VisualAidType.COUNTING_OBJECTS, PhysicalToolHint.USE_FINGERS, Operation.COUNT),
         level(3, 1, NodeType.LESSON, "Repaso del 0 al 5",
             "Identifica la cantidad de 0 a 5 objetos y escribe el símbolo correspondiente.",
@@ -198,11 +198,11 @@ class CurriculumRepository(
             "Resuelve 42÷7, 56÷8 o 63÷9 apoyándote en las tablas de la Unidad 4 y en papel.",
             ScaffoldLevel.FREE_DRAW, 5, VisualAidType.NONE, PhysicalToolHint.USE_PAPER_AND_PENCIL, Operation.DIV),
         level(45, 5, NodeType.LESSON, "Notaciones ÷ y /",
-            "Lee 15÷3 y 15/3 como la misma división, identificando arriba/izquierda el dividendo y abajo/derecha el divisor.",
-            ScaffoldLevel.FREE_DRAW, 5, VisualAidType.NONE, PhysicalToolHint.MENTAL_VISUAL, Operation.DIV),
+            "Lee y resuelve la misma división escrita con ÷ y con /, identificando dividendo y divisor.",
+            ScaffoldLevel.FREE_DRAW, 5, VisualAidType.ARRAY_GRID, PhysicalToolHint.MENTAL_VISUAL, Operation.DIV),
         level(46, 5, NodeType.LESSON, "Práctica mixta de ambas notaciones",
-            "Resuelve divisiones exactas de dos cifras presentadas al azar como a÷b o como a/b.",
-            ScaffoldLevel.FREE_DRAW, 5, VisualAidType.NONE, PhysicalToolHint.USE_PAPER_AND_PENCIL, Operation.DIV),
+            "Resuelve divisiones exactas de dos cifras presentadas con ambas notaciones: a÷b y a/b.",
+            ScaffoldLevel.FREE_DRAW, 5, VisualAidType.ARRAY_GRID, PhysicalToolHint.USE_PAPER_AND_PENCIL, Operation.DIV),
         level(47, 5, NodeType.LESSON, "Introducción a las fracciones",
             "Identifica numerador y denominador en 1/2, 1/3, 1/4, 3/4 y 2/5 usando pasteles y barras.",
             ScaffoldLevel.FREE_DRAW, 5, VisualAidType.FRACTION_PIE, PhysicalToolHint.MENTAL_VISUAL, Operation.FRACTION),
@@ -210,11 +210,11 @@ class CurriculumRepository(
             "Explica 4/2=2, 6/3=2 y 2/4=1/2 como divisiones y equivalencias.",
             ScaffoldLevel.FREE_DRAW, 5, VisualAidType.FRACTION_PIE, PhysicalToolHint.MENTAL_VISUAL, Operation.FRACTION),
         level(49, 5, NodeType.LAB, "Laboratorio 5: Cortador de Fracciones y Reparto",
-            "Parte un pastel o barra en 2 a 10 porciones, colorea partes y observa a/b, a÷b y su multiplicación inversa.",
+            "Observa un pastel partido y escribe la fracción representada (numerador/denominador).",
             ScaffoldLevel.FREE_DRAW, 1, VisualAidType.FRACTION_PIE, PhysicalToolHint.MENTAL_VISUAL, Operation.FRACTION),
         level(50, 5, NodeType.CHEST_BOSS, "Cofre Final: Gran Graduación Matemática con Haru",
-            "Integra valor posicional, suma conmutativa y acarreo, resta con negativos, multiplicación difícil y división/fracciones en ocho retos finales.",
-            ScaffoldLevel.FREE_DRAW, 8, VisualAidType.NONE, PhysicalToolHint.USE_PAPER_AND_PENCIL, Operation.COUNT),
+            "Integra división y fracciones en ocho retos finales de graduación matemática.",
+            ScaffoldLevel.FREE_DRAW, 8, VisualAidType.NONE, PhysicalToolHint.USE_PAPER_AND_PENCIL, Operation.DIV),
     )
 
     private val units: List<CurriculumUnit> = themes.map { theme ->

@@ -32,9 +32,11 @@ class CatalogExerciseFactory(
     fun supports(template: ExerciseTemplate): Boolean {
         if (template.visualKind == null) return false
         return when (template.operation) {
-            // Las secuencias y comparaciones necesitan un lienzo que no se deduce
-            // de los valores; el generador procedural ya las cubre.
-            Operation.COUNT -> template.expectedTemplate == "{count}"
+            // COUNT: conteo numérico, comparaciones por símbolo y secuencias/variantes numéricas.
+            Operation.COUNT -> {
+                val t = template.expectedTemplate
+                t == "{count}" || t == "{symbol}" || t.matches(Regex("\\{[A-Za-z_][A-Za-z0-9_]*\\}"))
+            }
             Operation.PLACE_VALUE,
             Operation.ADD,
             Operation.SUB,
@@ -48,6 +50,10 @@ class CatalogExerciseFactory(
     /** Resuelve la plantilla o devuelve `null` si ningún muestreo es válido. */
     fun resolve(template: ExerciseTemplate, attempt: Int): Resolved? {
         if (!supports(template)) return null
+        // Plantilla fija (sin variables): respuesta/prompt ya vienen concretos.
+        if (template.variables.isEmpty() && !template.promptTemplate.contains('{') && !template.expectedTemplate.contains('{')) {
+            return Resolved(emptyMap(), template.promptTemplate.trim(), template.expectedTemplate.trim())
+        }
         for (sample in 0 until MAX_SAMPLES) {
             val seed = attempt * MAX_SAMPLES + sample
             val values = resolveVariables(template, seed) ?: continue
@@ -61,12 +67,13 @@ class CatalogExerciseFactory(
 
     /**
      * Resuelve hasta [limit] ejercicios distintos (por respuesta esperada) de una
-     * plantilla. Sirve para expandir un nivel en sus cinco condiciones: recorre
-     * las semillas de forma determinista en vez de depender de [resolve], cuya
-     * semilla avanza en bloques y puede repetir el mismo resultado.
+     * plantilla. Sirve para expandir un nivel en sus N condiciones.
      */
     fun resolveDistinct(template: ExerciseTemplate, limit: Int): List<Resolved> {
         if (!supports(template) || limit <= 0) return emptyList()
+        if (template.variables.isEmpty() && !template.promptTemplate.contains('{') && !template.expectedTemplate.contains('{')) {
+            return listOf(Resolved(emptyMap(), template.promptTemplate.trim(), template.expectedTemplate.trim()))
+        }
         val distinct = LinkedHashMap<String, Resolved>()
         var seed = 0
         val maxSeed = MAX_SAMPLES * MAX_ATTEMPTS
@@ -79,7 +86,11 @@ class CatalogExerciseFactory(
             val rendered = render(template, values) ?: continue
             distinct.putIfAbsent(rendered.second, Resolved(values, rendered.first, rendered.second))
         }
-        return distinct.values.toList()
+        // Caso especial comparación: garantiza las 3 opciones reales si existen.
+        if (distinct.isEmpty() && template.expectedTemplate == "{symbol}") {
+            listOf("<", "=", ">").forEach { sym -> distinct.putIfAbsent(sym, Resolved(mapOf("symbol" to 0), template.promptTemplate, sym)) }
+        }
+        return distinct.values.take(limit).toList()
     }
 
     /**
@@ -227,17 +238,21 @@ class CatalogExerciseFactory(
         val b = values["b"]
         val total = values["total"] ?: values["n"] ?: values["count"] ?: expectedInt
         return when (base.kind) {
-            VisualKind.COUNT_OBJECTS -> VisualSpec(
-                kind = VisualKind.COUNT_OBJECTS,
-                count = values["count"] ?: expectedInt ?: base.count,
-                valueA = a ?: 0,
-                valueB = b ?: values["missing"] ?: 0,
-                groups = values["groups"] ?: values["divisor"] ?: 0,
-                perGroup = values["per"] ?: values["quotient"] ?: 0,
-                label = expected,
-            )
+            VisualKind.COUNT_OBJECTS -> {
+                val raw = values["count"] ?: expectedInt ?: base.count
+                val count = enforceUnit1Range(template, raw)
+                VisualSpec(
+                    kind = VisualKind.COUNT_OBJECTS,
+                    count = count,
+                    valueA = a ?: 0,
+                    valueB = b ?: values["missing"] ?: 0,
+                    groups = values["groups"] ?: values["divisor"] ?: 0,
+                    perGroup = values["per"] ?: values["quotient"] ?: 0,
+                    label = expected,
+                )
+            }
             VisualKind.TENS_ONES -> {
-                val number = values["n"] ?: expectedInt ?: base.count
+                val number = enforceUnit1Range(template, values["n"] ?: expectedInt ?: base.count)
                 val tens = values["tens"] ?: (number / 10)
                 val units = values["units"] ?: (number - tens * 10)
                 VisualSpec(
@@ -323,6 +338,25 @@ class CatalogExerciseFactory(
             return (expected / a) to a
         }
         return 1 to (expected ?: 1)
+    }
+
+    /**
+     * Guardrail curricular: Unidad 1 niveles 1 y 2 tienen rangos numéricos estrictos
+     * definidos por título. Evita que plantillas mal configuradas generen valores fuera.
+     */
+    private fun enforceUnit1Range(template: ExerciseTemplate, value: Int): Int {
+        if (template.unitId != 1) return value
+        return when (template.levelNumber) {
+            1 -> value.coerceIn(0, 2)
+            2 -> value.coerceIn(3, 5)
+            3 -> value.coerceIn(0, 5)
+            4 -> value.coerceIn(6, 7)
+            5 -> value.coerceIn(8, 9)
+            6 -> value.coerceIn(0, 9)
+            7 -> value.coerceIn(0, 90)
+            8, 9, 10 -> value.coerceIn(0, 99)
+            else -> value
+        }
     }
 
     private companion object {

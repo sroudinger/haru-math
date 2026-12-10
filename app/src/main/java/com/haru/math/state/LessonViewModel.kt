@@ -55,6 +55,7 @@ data class LessonUiState(
     val spokenText: String = "",
     val haruBubbleText: String = "",
     val isSingleDigit: Boolean = false,
+    val showGhostGuide: Boolean = false,
     val showCountReset: Boolean = false,
     val clearSignal: Int = 0,
 )
@@ -92,7 +93,7 @@ class LessonViewModel(
     private var redFlashJob: Job? = null
     private var welcomeFallbackJob: Job? = null
 
-    /** Carga un nivel y construye el motor de 5 condiciones desde Room. */
+    /** Carga un nivel y construye el motor de N condiciones (1..5) desde Room. */
     fun loadLevel(levelIdRaw: String) {
         val levelId = LevelId.from(levelIdRaw)
         val spec = curriculum.levelSpec(levelId) ?: return
@@ -103,20 +104,21 @@ class LessonViewModel(
         redFlashJob?.cancel()
         welcomeFallbackJob?.cancel()
 
-        // Cargar plantillas del catálogo sembrado (Room)
+        // Cargar plantillas del catálogo sembrado (Room). El seed guarda levelNumber GLOBAL (1..50).
         viewModelScope.launch {
-            val templates = catalog.templatesFor(levelId.unit, levelId.level)
+            val globalLevel = spec.levelNumber
+            val templates = catalog.templatesFor(levelId.unit, globalLevel)
                 .filter { it.visualKind != null }
                 .filter { supportsOperation(it.operation) }
                 .take(5)
 
             if (templates.isEmpty()) {
-                // Fallback: generar ejercicio procedural único
+                // Fallback: genera ejercicios procedurales pero siempre dentro de un motor activo.
                 loadProceduralFallback(spec, levelId)
                 return@launch
             }
 
-            engine = FiveConditionEngine(templates, levelId)
+            engine = FiveConditionEngine(templates, levelId, maxConditions = spec.exercisesRequired)
             if (engine?.conditions.isNullOrEmpty()) {
                 // La plantilla existe pero no se pudo resolver: caemos al generador.
                 engine = null
@@ -125,26 +127,44 @@ class LessonViewModel(
             }
             val firstCondition = engine?.current()
             setupCondition(firstCondition, spec, isFirst = true)
-            learningRecorder.startLevel(levelId, engine?.totalCount() ?: 5)
+            learningRecorder.startLevel(levelId, engine?.totalCount() ?: 1)
             speakWelcome(levelId.raw)
         }
     }
 
-    /** Fallback procedural cuando no hay plantillas en catálogo. */
+    /** Fallback procedural cuando no hay plantillas en catálogo.
+     *  Crea condiciones reales desde MathEvaluationEngine y las envuelve en un
+     *  FiveConditionEngine activo para que currentCondition nunca sea null.
+     */
     private fun loadProceduralFallback(spec: LevelSpec, levelId: LevelId) {
-        val exercise = math.generate(spec, 0)
-        val objects = buildCountableObjects(exercise.visual)
-        state = LessonUiState(
-            exercise = exercise,
-            visualSpec = exercise.visual,
-            levelTitle = spec.title,
-            levelGoal = promptBuilder.friendlyGoal(levelId.level, spec.operation.name),
-            stageActionPrompt = exercise.pedagogy.stageActionPrompt,
-            objects = objects,
-            exerciseUuid = UUID.randomUUID().toString(),
-            isSingleDigit = exercise.scaffold == com.haru.math.domain.curriculum.ScaffoldLevel.FULL_TRACE &&
-                exercise.expectedResult.length == 1 && exercise.expectedResult[0].isDigit(),
-        )
+        val total = spec.exercisesRequired.coerceIn(1, 8)
+        val seen = linkedSetOf<String>()
+        val conditions = mutableListOf<Condition>()
+        var attempt = 0
+        while (conditions.size < total && attempt < 60) {
+            val ex = math.generate(spec, attempt++)
+            if (!seen.add(ex.expectedResult + "|" + ex.prompt)) continue
+            conditions += Condition(
+                id = "C${conditions.size + 1}",
+                expectedResult = ex.expectedResult,
+                expectedCount = ex.visual.count.coerceIn(0, 99),
+                visualSpec = ex.visual,
+                formulaStep = FormulaStep(conditions.size + 1, ex.prompt, ex.expectedResult),
+                completed = false,
+            )
+        }
+        if (conditions.isEmpty()) {
+            val ex = math.generate(spec, 0)
+            conditions += Condition("C1", ex.expectedResult, ex.visual.count.coerceIn(0, 99), ex.visual, FormulaStep(1, ex.prompt, ex.expectedResult), false)
+        }
+        engine = FiveConditionEngine.fromConditions(conditions, levelId)
+        val first = engine?.current()
+        if (first == null) {
+            loadProceduralFallback(spec, levelId) // should not happen
+            return
+        }
+        setupCondition(first, spec, isFirst = true)
+        learningRecorder.startLevel(levelId, engine?.totalCount() ?: conditions.size)
         speakWelcome(levelId.raw)
     }
 
@@ -154,13 +174,21 @@ class LessonViewModel(
         spec: LevelSpec,
         isFirst: Boolean = false,
     ) {
-        if (condition == null) {
-            // Nivel completado (debería haber disparado completeLevel antes)
-            return
-        }
+        if (condition == null) return
 
         val objects = buildCountableObjects(condition.visualSpec)
         val exercise = buildExerciseFromCondition(condition, spec)
+        val countingPrompt = isCountingPrompt(condition.formulaStep?.instruction ?: exercise.prompt, spec)
+        val singleDigit = isSingleDigitAnswer(exercise.expectedResult) &&
+            exercise.scaffold == com.haru.math.domain.curriculum.ScaffoldLevel.FULL_TRACE
+        // Paso 1 (conteo con objetos): ocultar guía punteada hasta completar el conteo.
+        // Si no hay objetos que contar (ej. 0), mostrar guía directamente.
+        val hasCountStep = countingPrompt && condition.expectedCount > 0 && objects.isNotEmpty()
+        val showGuide = when {
+            hasCountStep -> false
+            countingPrompt && condition.expectedCount == 0 -> exercise.scaffold == com.haru.math.domain.curriculum.ScaffoldLevel.FULL_TRACE
+            else -> exercise.scaffold == com.haru.math.domain.curriculum.ScaffoldLevel.FULL_TRACE
+        }
 
         state = state.copy(
             exercise = exercise,
@@ -168,14 +196,15 @@ class LessonViewModel(
             formulaStep = condition.formulaStep,
             levelTitle = spec.title,
             levelGoal = promptBuilder.friendlyGoal(spec.localLevel, spec.operation.name),
-            stageActionPrompt = condition.formulaStep?.instruction ?: exercise.pedagogy.stageActionPrompt,
+            stageActionPrompt = if (hasCountStep) "Paso 1: toca y cuenta los objetos. Luego escribirás el número."
+                else (condition.formulaStep?.instruction ?: exercise.pedagogy.stageActionPrompt),
             objects = objects,
             currentCondition = condition,
             exerciseUuid = engine?.exerciseUuid() ?: UUID.randomUUID().toString(),
             isEvaluating = false,
             showRedFlash = false,
-            isSingleDigit = exercise.scaffold == com.haru.math.domain.curriculum.ScaffoldLevel.FULL_TRACE
-                && exercise.expectedResult.length == 1 && exercise.expectedResult[0].isDigit(),
+            isSingleDigit = singleDigit,
+            showGhostGuide = showGuide,
             showCountReset = objects.any { it.isCounted },
         )
 
@@ -184,6 +213,20 @@ class LessonViewModel(
         } else {
             speakConditionPrompt(condition)
         }
+    }
+
+    /**
+     * Conteo = el niño debe descubrir la cantidad (sin guía punteada/spoiler).
+     * Caligrafía/trazo guiado explícito conserva la guía.
+     */
+    private fun isCountingPrompt(prompt: String, spec: LevelSpec): Boolean {
+        val p = prompt.lowercase()
+        val explicitTracing = listOf("traza", "caligraf", "repasa el número", "dibuja el número")
+            .any { p.contains(it) }
+        if (explicitTracing) return false
+        val counting = listOf("cuánt", "cuantos", "cuenta", "toca y cuenta")
+            .any { p.contains(it) }
+        return counting || spec.operation == com.haru.math.domain.curriculum.Operation.COUNT
     }
 
     /** Construye objetos contables a partir del VisualSpec. */
@@ -203,16 +246,31 @@ class LessonViewModel(
 
     /** Construye un Exercise base desde la condición (para pedagogía/andamiaje). */
     private fun buildExerciseFromCondition(condition: Condition, spec: LevelSpec): Exercise {
-        // Usar el generador procedural como base y sobrescribir valores clave
         val base = math.generate(spec, 0)
+        val expected = condition.expectedResult
+        val isComparison = expected in setOf("<", ">", "=")
         return base.copy(
-            prompt = condition.formulaStep?.instruction ?: condition.visualSpec.label,
+            prompt = condition.formulaStep?.instruction ?: condition.visualSpec.label.ifBlank { base.prompt },
             visual = condition.visualSpec,
-            expectedResult = condition.expectedResult,
-            operands = parseOperands(condition.expectedResult),
-            acceptedAnswers = setOf(condition.expectedResult),
+            expectedResult = expected,
+            operands = parseOperands(expected),
+            acceptedAnswers = acceptedAnswersFor(expected),
+            scaffold = when {
+                isComparison -> com.haru.math.domain.curriculum.ScaffoldLevel.FREE_DRAW
+                else -> base.scaffold
+            },
         )
     }
+
+    private fun acceptedAnswersFor(expected: String): Set<String> = when (expected) {
+        "<" -> setOf("<", "menor", "menor que")
+        ">" -> setOf(">", "mayor", "mayor que")
+        "=" -> setOf("=", "igual", "igual que")
+        else -> setOf(expected)
+    }
+
+    private fun isSingleDigitAnswer(expected: String): Boolean =
+        expected.length == 1 && expected[0].isDigit()
 
     /** Parsea operandos simples desde la respuesta esperada. */
     private fun parseOperands(expected: String): List<Int> {
@@ -289,25 +347,31 @@ class LessonViewModel(
     /** Verifica si se alcanzó el conteo esperado. */
     private fun checkCountComplete() {
         val condition = state.currentCondition ?: return
+        if (condition.expectedCount <= 0) return
         val counted = state.objects.count { it.isCounted }
         if (counted >= condition.expectedCount) {
             onCountComplete()
         }
     }
 
-    /** Conteo completado → marca condición y avanza (o cierra el nivel). */
+    /**
+     * Conteo completado (Paso 1 -> Paso 2):
+     * marca interacción previa como completada, anuncia el número y desbloquea la guía
+     * punteada para que el niño trace/escriba y la respuesta se valide contra Room.
+     */
     private fun onCountComplete() {
-        val activeEngine = engine ?: return
         val condition = state.currentCondition ?: return
-        // En el quinto acierto `onCorrect()` devuelve null porque no queda siguiente
-        // condición; por eso no se puede usar su retorno para decidir el flujo.
-        activeEngine.onCorrect()
-        speak("¡${condition.id.replace("C", "")} completado!", HaruEmotion.CELEBRACION_NIVEL)
-        if (activeEngine.isLevelComplete()) {
-            completeLevel()
-        } else {
-            advanceToNextCondition()
-        }
+        val counted = state.objects.count { it.isCounted }
+        if (counted < condition.expectedCount) return
+        // Si ya está en fase de escritura con guía, no repetir.
+        if (state.showGhostGuide && state.objects.isNotEmpty()) return
+        val n = condition.expectedCount
+        state = state.copy(
+            showGhostGuide = true,
+            stageActionPrompt = "Ahora traza el número $n en la pizarra",
+            showCountReset = true,
+        )
+        speak("Contaste $n. Ahora traza el número $n", HaruEmotion.CELEBRACION_NIVEL)
     }
 
     /* ──────────────────────────────────────────────────────────────
@@ -317,7 +381,7 @@ class LessonViewModel(
     /** Recibe trazos mientras el dedo se desliza (sin evaluar). */
     fun onStrokesChanged(submission: InkSubmission) {
         if (state.isEvaluating) return
-        // No evaluamos aquí; solo actualizamos reconocimiento visual si se desea
+        lastSubmission = submission
     }
 
     /** Movimiento del dedo para gaze del avatar. */
@@ -327,24 +391,73 @@ class LessonViewModel(
 
     /**
      * Evaluación al levantar el dedo (ACTION_UP).
-     * - Trazo continuo single_digit: DigitRecognizer vs exact_result
-     * - Correcto → avanza; Incorrecto → flash rojo 350ms + auto-borrado + recordatorio
+     * - single_digit: evaluación automática inmediata.
+     * - multi-dígito/fracción/símbolo: también evalúa en lift, pero el botón "Comprobar"
+     *   queda disponible en UI como acción explícita (sin duplicados).
      */
     fun onStrokeEnd(submission: InkSubmission) {
         if (state.isEvaluating) return
         val exercise = state.exercise ?: return
         val condition = state.currentCondition ?: return
-
+        lastSubmission = submission
         state = state.copy(isEvaluating = true)
-
         val expected = condition.expectedResult
-        val isSingleDigitMode = state.isSingleDigit
+        val recognized = recognizeAnswer(submission, expected, state.isSingleDigit)
+        val isCorrect = recognized != null && AnswerMatcher.matches(recognized, expected, exercise.acceptedAnswers)
+        viewModelScope.launch {
+            if (isCorrect) {
+                state = state.copy(isEvaluating = false)
+                // Flujo unificado conteo+escritura:
+                // si el niño escribió el dígito correcto después de contar (o directamente),
+                // se confirma la condición sin dejarlo atrapado entre dos mecánicas.
+                val counted = state.objects.count { it.isCounted }
+                val needsCount = condition.expectedCount > 0 && state.objects.isNotEmpty()
+                if (needsCount && counted < condition.expectedCount) {
+                    // Acepta la respuesta escrita como evidencia suficiente y sincroniza conteo.
+                    val synced = state.objects.map { it.copy(isCounted = true) }
+                    state = state.copy(objects = synced, showCountReset = true)
+                }
+                onStrokeCorrect(condition)
+            } else {
+                triggerRedFlashAndAutoErase()
+            }
+        }
+    }
 
-        // Reconocimiento: trazo único + variante geométrica 4/5.
-        // Se intenta primero el patrón continuo del dígito esperado porque
-        // `recognizeSimple` siempre devuelve un candidato de reserva y nunca null,
-        // lo que ocultaría la variante de un solo trazo del 4 y del 5.
-        val recognized = if (isSingleDigitMode) {
+    /** Evaluación explícita (botón Comprobar) para respuestas no single_digit. */
+    fun check() {
+        if (state.isEvaluating || state.isSingleDigit) return
+        val exercise = state.exercise ?: return
+        val condition = state.currentCondition ?: return
+        val expected = condition.expectedResult
+        val submission = lastSubmission ?: return
+        state = state.copy(isEvaluating = true)
+        val recognized = recognizeAnswer(submission, expected, false)
+        val isCorrect = recognized != null && AnswerMatcher.matches(recognized, expected, exercise.acceptedAnswers)
+        viewModelScope.launch {
+            if (isCorrect) {
+                state = state.copy(isEvaluating = false)
+                val counted = state.objects.count { it.isCounted }
+                val needsCount = condition.expectedCount > 0 && state.objects.isNotEmpty()
+                if (needsCount && counted < condition.expectedCount) {
+                    val synced = state.objects.map { it.copy(isCounted = true) }
+                    state = state.copy(objects = synced, showCountReset = true)
+                }
+                onStrokeCorrect(condition)
+            } else {
+                triggerRedFlashAndAutoErase()
+            }
+        }
+    }
+
+    private var lastSubmission: InkSubmission? = null
+
+    private fun recognizeAnswer(submission: InkSubmission, expected: String, singleDigit: Boolean): String? {
+        val isComparison = expected in setOf("<", ">", "=")
+        if (isComparison) {
+            return recognizeComparisonSymbol(submission.single)
+        }
+        return if (singleDigit) {
             val strokes = submission.single
             val geometric = DigitRecognizer.recognizeSingleStroke(strokes, expected)?.toString()
             geometric ?: DigitRecognizer.normalize(
@@ -352,24 +465,35 @@ class LessonViewModel(
                 expected,
             )
         } else {
-            // Multi-dígito o fracción: usar recognizer estándar
-            DigitRecognizer.normalize(
-                DigitRecognizer.recognizeSimple(submission.single, ('0'..'9').toSet()).symbol,
-                expected,
-            )
+            val allowed = if (expected.contains('/')) ('0'..'9').toSet() + setOf('/') else ('0'..'9').toSet()
+            val simple = DigitRecognizer.recognizeSimple(submission.single, allowed).symbol
+            DigitRecognizer.normalize(simple, expected)
         }
+    }
 
-        val isCorrect = recognized != null && AnswerMatcher.matches(recognized, expected, exercise.acceptedAnswers)
-
-        viewModelScope.launch {
-            if (isCorrect) {
-                // Acierto inmediato: marcar condición, avanzar
-                state = state.copy(isEvaluating = false)
-                onStrokeCorrect(condition)
-            } else {
-                // Fallo: flash rojo 350ms + auto-borrado + recordatorio
-                triggerRedFlashAndAutoErase()
-            }
+    /** Reconoce símbolos de comparación dibujados como trazo simple. */
+    private fun recognizeComparisonSymbol(strokes: List<List<InkPoint>>): String? {
+        val points = strokes.flatten()
+        if (points.size < 2) return null
+        val minX = points.minOf { it.x }; val maxX = points.maxOf { it.x }
+        val minY = points.minOf { it.y }; val maxY = points.maxOf { it.y }
+        val w = (maxX - minX).coerceAtLeast(1f); val h = (maxY - minY).coerceAtLeast(1f)
+        val start = points.first(); val end = points.last()
+        // '=' : dos trazos horizontales o trazo ancho y bajo en altura relativa
+        if (strokes.size >= 2 && h < w * 0.8f) return "="
+        if (h < w * 0.35f) return "="
+        // '<' o '>' por dirección de apertura
+        val midY = (minY + maxY) / 2f
+        val leftMid = points.minByOrNull { kotlin.math.abs(it.y - midY) + it.x }?.x ?: minX
+        val rightMid = points.minByOrNull { kotlin.math.abs(it.y - midY) + (maxX - it.x) }?.x ?: maxX
+        val opensRight = (rightMid - leftMid) > w * 0.3f && start.x < end.x
+        val opensLeft = (rightMid - leftMid) > w * 0.3f && start.x > end.x
+        return when {
+            opensLeft && !opensRight -> ">"
+            opensRight && !opensLeft -> "<"
+            end.x > start.x -> "<"
+            end.x < start.x -> ">"
+            else -> null
         }
     }
 
@@ -403,6 +527,7 @@ class LessonViewModel(
 
     /** Borra la pizarra manualmente. */
     fun clear() {
+        lastSubmission = null
         state = state.copy(clearSignal = state.clearSignal + 1)
     }
 
@@ -420,9 +545,12 @@ class LessonViewModel(
     private fun completeLevel() {
         val levelId = currentLevelId ?: return
         val nodeId = curriculum.nodeFor(levelId)?.id ?: "lesson-${levelId.raw}"
+        val activeEngine = engine
+        val total = activeEngine?.totalCount() ?: 1
+        val solved = activeEngine?.solvedCount() ?: total
 
-        // 1. Persistencia durable
-        learningRecorder.completeLevel(levelId)
+        // 1. Persistencia durable (N dinámico)
+        learningRecorder.completeLevel(levelId, totalExercises = total, exercisesSolved = solved)
         progress.markComplete(nodeId)
 
         // 2. Resetea encuadre de Haru a NORMAL_SIDE antes de navegar

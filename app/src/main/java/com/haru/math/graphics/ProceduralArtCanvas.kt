@@ -217,6 +217,7 @@ fun ProceduralBackdrop(modifier: Modifier = Modifier) {
 fun ProceduralVisual(
     visual: VisualSpec,
     modifier: Modifier = Modifier,
+    countedOrdinals: Set<Int> = emptySet(),
     onObjectTapped: (Int) -> Unit = {},
     onStageElementTapped: (Int) -> Unit = {},
 ) {
@@ -247,10 +248,10 @@ fun ProceduralVisual(
                             .toInt().coerceIn(0, grid.columns - 1)
                         val row = ((offset.y - (grid.startY - grid.cell / 2f)) / grid.cell)
                             .toInt().coerceIn(0, grid.rows - 1)
-                        val index = row * grid.columns + column + 1
-                        if (index <= visual.count) {
-                            pulsedIndex = index
-                            onObjectTapped(index)
+                        val oneBased = row * grid.columns + column + 1
+                        if (oneBased <= visual.count) {
+                            pulsedIndex = oneBased
+                            onObjectTapped(oneBased - 1) // 0-based para el ViewModel
                         }
                     }
                     visual.kind == VisualKind.TENS_ONES -> {
@@ -318,7 +319,7 @@ fun ProceduralVisual(
                     if (emptyBasket) {
                         drawEmptyBasket(pulsedIndex == -1)
                     } else {
-                        drawCountingObjects(visual.count, pulsedIndex)
+                        drawCountingObjects(visual.count, pulsedIndex, countedOrdinals)
                     }
                 }
                 VisualKind.TENS_ONES -> drawTensOnes(visual.valueA, visual.valueB)
@@ -408,7 +409,11 @@ private fun DrawScope.drawEmptyBasket(pulse: Boolean) {
     )
 }
 
-private fun DrawScope.drawCountingObjects(count: Int, pulsedIndex: Int? = null) {
+private fun DrawScope.drawCountingObjects(
+    count: Int,
+    pulsedIndex: Int? = null,
+    countedOrdinals: Set<Int> = emptySet(),
+) {
     val grid = countingGrid(count, size.width, size.height)
     if (grid.rows > 1) {
         val separatorY = grid.startY + grid.cell * 0.5f
@@ -420,23 +425,59 @@ private fun DrawScope.drawCountingObjects(count: Int, pulsedIndex: Int? = null) 
         )
     }
     for (index in 0 until count) {
+        val ordinal = index + 1
         val center = Offset(
             grid.startX + (index % grid.columns) * grid.cell,
             grid.startY + (index / grid.columns) * grid.cell,
         )
-        val pulse = index + 1 == pulsedIndex
+        val pulse = ordinal == pulsedIndex
+        val counted = ordinal in countedOrdinals
         val radius = grid.cell * if (pulse) 0.46f else 0.38f
         if (pulse) {
-            drawCircle(Color(0xFFFFF2A6).copy(alpha = 0.85f), radius * 1.5f, center)
+            drawCircle(Color(0xFFFFF2A6).copy(alpha = 0.9f), radius * 1.55f, center)
         }
         drawApple(center, radius)
-        if (index % 3 == 0) {
-            drawStar(
-                center.copy(x = center.x + grid.cell * 0.34f, y = center.y - grid.cell * 0.34f),
-                grid.cell * 0.12f,
-                HaruYellow,
-            )
+        if (counted) {
+            // Indicador grande y claro: halo verde/dorado + círculo de contraste + ordinal.
+            drawCircle(Color(0xFFFFD54F).copy(alpha = 0.55f), radius * 1.05f, center)
+            drawCircle(Color(0xFF58CC02).copy(alpha = 0.35f), radius * 0.95f, center)
+            drawCircle(Color(0xFF1CB0F6), radius * 0.78f, center)
+            drawCircle(Color.White, radius * 0.78f, center, style = Stroke(width = radius * 0.12f))
+            drawOrdinalBadge(ordinal, center, radius)
         }
+    }
+}
+
+private fun DrawScope.drawOrdinalBadge(ordinal: Int, center: Offset, radius: Float) {
+    // Número dibujado con trazos simples (1-20) para no depender de TextMeasurer en DrawScope.
+    val color = Color.White
+    val h = radius * 0.72f
+    val w = radius * 0.42f
+    val stroke = radius * 0.14f
+    fun digitStrokes(d: Char): List<Pair<Offset, Offset>> = when (d) {
+        '0' -> listOf(
+            Offset(-w,-h) to Offset(w,-h), Offset(w,-h) to Offset(w,h),
+            Offset(w,h) to Offset(-w,h), Offset(-w,h) to Offset(-w,-h)
+        )
+        '1' -> listOf(Offset(0f,-h) to Offset(0f,h), Offset(-w*0.4f,-h*0.5f) to Offset(0f,-h))
+        '2' -> listOf(Offset(-w,-h) to Offset(w,-h), Offset(w,-h) to Offset(w,0f), Offset(w,0f) to Offset(-w,0f), Offset(-w,0f) to Offset(-w,h), Offset(-w,h) to Offset(w,h))
+        '3' -> listOf(Offset(-w,-h) to Offset(w,-h), Offset(w,-h) to Offset(w,h), Offset(-w,0f) to Offset(w,0f), Offset(-w,h) to Offset(w,h))
+        '4' -> listOf(Offset(-w,-h) to Offset(-w,0f), Offset(-w,0f) to Offset(w,0f), Offset(w,-h) to Offset(w,h))
+        '5' -> listOf(Offset(w,-h) to Offset(-w,-h), Offset(-w,-h) to Offset(-w,0f), Offset(-w,0f) to Offset(w,0f), Offset(w,0f) to Offset(w,h), Offset(w,h) to Offset(-w,h))
+        '6' -> listOf(Offset(w,-h) to Offset(-w,-h), Offset(-w,-h) to Offset(-w,h), Offset(-w,h) to Offset(w,h), Offset(w,h) to Offset(w,0f), Offset(w,0f) to Offset(-w,0f))
+        '7' -> listOf(Offset(-w,-h) to Offset(w,-h), Offset(w,-h) to Offset(-w*0.2f,h))
+        '8' -> listOf(Offset(-w,-h) to Offset(w,-h), Offset(w,-h) to Offset(w,h), Offset(w,h) to Offset(-w,h), Offset(-w,h) to Offset(-w,-h), Offset(-w,0f) to Offset(w,0f))
+        '9' -> listOf(Offset(w,0f) to Offset(-w,0f), Offset(-w,0f) to Offset(-w,-h), Offset(-w,-h) to Offset(w,-h), Offset(w,-h) to Offset(w,h), Offset(w,h) to Offset(-w,h))
+        else -> emptyList()
+    }
+    val s = ordinal.toString()
+    val totalW = s.length * (w * 2.2f)
+    var x = center.x - totalW / 2f + w
+    s.forEach { ch ->
+        digitStrokes(ch).forEach { (a,b) ->
+            drawLine(color, Offset(x + a.x, center.y + a.y), Offset(x + b.x, center.y + b.y), strokeWidth = stroke)
+        }
+        x += w * 2.2f
     }
 }
 

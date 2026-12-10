@@ -254,6 +254,44 @@ object DigitRecognizer {
         // Siete: trazo horizontal + diagonal
         if (strokes.size == 1 && width > height * 1.5f) return SimpleRecognition("7", 0.7f)
 
+        val start = allPoints.first()
+        val end = allPoints.last()
+        val midBand = allPoints.filter { it.y in (minY + height * 0.35f)..(minY + height * 0.65f) }
+        val hasLeftMid = midBand.any { it.x < minX + width * 0.35f }
+        val hasRightMid = midBand.any { it.x > minX + width * 0.65f }
+        val hasRightTop = allPoints.any { it.x > minX + width * 0.65f && it.y < minY + height * 0.4f }
+        val endsBottomRight = end.x > minX + width * 0.45f && end.y > minY + height * 0.7f
+        val endsBottomLeft = end.x < minX + width * 0.55f && end.y > minY + height * 0.7f
+
+        // '2': termina abajo-derecha y cruza hacia la izquierda en la parte media/baja
+        val crossesLeft = allPoints.any { it.x < minX + width * 0.60f && it.y > minY + height * 0.25f && it.y < minY + height * 0.95f }
+        val hasBottomBase = allPoints.any { it.y > minY + height * 0.75f && it.x > minX + width * 0.45f }
+        val wentDownRightSide = allPoints.any { it.x > minX + width * 0.55f && it.y > minY + height * 0.15f && it.y < minY + height * 0.65f }
+        if (endsBottomRight && hasBottomBase && crossesLeft && (wentDownRightSide || start.y < minY + height * 0.55f)) {
+            return SimpleRecognition("2", 0.72f)
+        }
+        // '3': abierto a la derecha con dos lóbulos
+        if (endsBottomRight && hasRightMid && !hasLeftMid && start.y < minY + height * 0.35f) {
+            return SimpleRecognition("3", 0.68f)
+        }
+        // '5': arranca arriba-derecha/izq y termina abajo-derecha con barriga derecha
+        if (endsBottomRight && hasRightMid && start.x > minX + width * 0.4f && !hasRightTop) {
+            return SimpleRecognition("5", 0.66f)
+        }
+        // '6': termina abajo con curva/lazo izquierdo
+        if (end.y > minY + height * 0.6f && hasLeftMid && !endsBottomRight) {
+            return SimpleRecognition("6", 0.66f)
+        }
+        // '9': lazo arriba y termina abajo
+        if (start.x > minX + width * 0.4f && end.y > minY + height * 0.7f && !endsBottomRight) {
+            return SimpleRecognition("9", 0.66f)
+        }
+        // '8': cerrado/alto con ocupación en ambos lados
+        val aspect = if (height == 0f) 1f else width / height
+        if (aspect in 0.45f..1.1f && hasLeftMid && hasRightMid) {
+            return SimpleRecognition("8", 0.62f)
+        }
+
         // Por defecto: devolver el primer dígito permitido como fallback
         val fallback = allowedDigits.firstOrNull()?.toString() ?: "0"
         return SimpleRecognition(fallback, 0.5f)

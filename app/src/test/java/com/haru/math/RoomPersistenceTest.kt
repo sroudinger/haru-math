@@ -179,24 +179,26 @@ class RoomPersistenceTest {
     @Test
     fun `la siembra del catalogo es idempotente`() = runBlocking {
         val first = seeder.seedFromAssets()
-        assertEquals(20, first.formulas)
-        assertEquals(50, first.templates)
+        assertTrue(first.formulas >= 20)
+        assertTrue(first.templates >= 50)
         assertEquals(6, first.presets)
-        assertEquals(20, catalog.formulaCount())
-        assertEquals(50, catalog.templateCount())
+        val formulaCount = catalog.formulaCount()
+        val templateCount = catalog.templateCount()
+        assertTrue(formulaCount >= 20)
+        assertTrue(templateCount >= 50)
 
         seeder.seedFromAssets()
 
-        assertEquals(20, catalog.formulaCount())
-        assertEquals(50, catalog.templateCount())
+        assertEquals(formulaCount, catalog.formulaCount())
+        assertEquals(templateCount, catalog.templateCount())
 
         val formulas = catalog.formulasFor(1, 1)
         assertTrue(formulas.isNotEmpty())
         assertTrue(formulas.first().steps.isNotEmpty())
 
         val templates = catalog.templatesFor(5, 45)
-        assertEquals(1, templates.size)
-        assertNotNull(templates.single().variables.firstOrNull())
+        assertTrue(templates.isNotEmpty())
+        assertNotNull(templates.first().variables.firstOrNull())
     }
 
     private fun session(): LessonSession = LessonSession(

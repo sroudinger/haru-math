@@ -94,17 +94,25 @@ class LearningRecorder(
     }
 
     /** Cierra la sesión cuando el nivel se completa. */
-    fun completeLevel(levelId: LevelId) {
+    fun completeLevel(
+        levelId: LevelId,
+        totalExercises: Int = pendingTotal,
+        exercisesSolved: Int = totalExercises,
+    ) {
         scope.launch {
             mutex.withLock {
                 val student = ensureStudentLocked()
                 val session = ensureSessionLocked(student, levelId)
+                val total = totalExercises.coerceAtLeast(1)
+                val solved = exercisesSolved.coerceIn(0, total)
+                val updated = session.copy(exercisesTotal = total, exercisesSolved = solved)
+                if (updated != session) sessions.start(updated) // upsert totals
                 sessions.complete(
-                    sessionId = session.id,
+                    sessionId = updated.id,
                     at = clock(),
-                    exercisesSolved = session.exercisesTotal,
+                    exercisesSolved = solved,
                 )
-                activeSession = session.complete(clock())
+                activeSession = updated.complete(clock())
             }
         }
     }

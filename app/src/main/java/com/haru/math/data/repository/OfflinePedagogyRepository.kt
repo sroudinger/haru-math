@@ -36,7 +36,7 @@ class OfflinePedagogyRepository(
         scope.launch {
             sessionDao.observeForStudent(studentId).collect { sessions ->
                 val completed = sessions
-                    .filter { it.completedAt != null && it.exercisesSolved >= it.exercisesTotal }
+                    .filter { it.completedAt != null && it.exercisesSolved >= it.exercisesTotal && it.exercisesTotal > 0 }
                     .mapNotNull { it.toCurriculumNodeId() }
                     .toSet()
                 synchronized(lock) {
@@ -75,11 +75,13 @@ class OfflinePedagogyRepository(
         _completed.value = fromDatabase + optimistic
     }
 
-    private fun com.haru.math.data.local.entity.LessonSessionEntity.toCurriculumNodeId(): String? =
-        when (levelNumber) {
+    private fun com.haru.math.data.local.entity.LessonSessionEntity.toCurriculumNodeId(): String? {
+        val local = ((levelNumber - 1) % 10) + 1
+        return when (local) {
             9 -> "lab-$unitId"
             10 -> "chest-$unitId"
-            in 1..8 -> "lesson-$unitId.$levelNumber"
+            in 1..8 -> "lesson-$unitId.$local"
             else -> null
         }
+    }
 }

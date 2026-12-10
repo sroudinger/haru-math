@@ -31,99 +31,73 @@ fun ExerciseScreen(
     onOpenLab: () -> Unit,
     onObjectTapped: (Int) -> Unit = {},
     onStageElementTapped: (Int) -> Unit = {},
+    whiteboardHeight: androidx.compose.ui.unit.Dp = 260.dp,
+    modifier: Modifier = Modifier,
+    fillHeight: Boolean = false,
 ) {
     val state = viewModel.state
     val exercise = state.exercise ?: return
+    val visualHeight = (whiteboardHeight * 0.42f).coerceIn(120.dp, 220.dp)
+    val canvasHeight = (whiteboardHeight * 0.58f).coerceIn(140.dp, 320.dp)
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
+        modifier = modifier.fillMaxSize().padding(horizontal = 4.dp, vertical = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        val counted = state.objects.count { it.isCounted }
+        val totalCount = state.currentCondition?.expectedCount ?: 0
         Text(
-            "Nivel ${exercise.levelId}  ·  ${state.objects.count { it.isCounted }}/${state.currentCondition?.expectedCount ?: 0}",
+            "Nivel ${exercise.levelId}  ·  Contados: $counted de $totalCount",
             style = MaterialTheme.typography.body2,
-            color = Color(0xFF888888),
+            color = Color(0xFF1CB0F6),
             modifier = Modifier.qaTag("progress_text"),
         )
-        Text(
-            exercise.prompt,
-            style = MaterialTheme.typography.h6,
-            color = Color(0xFF333333),
-            modifier = Modifier.padding(vertical = 10.dp),
-        )
+        Text(exercise.prompt, style = MaterialTheme.typography.h6, color = Color(0xFF333333), modifier = Modifier.padding(vertical = 6.dp))
         if (state.levelGoal.isNotBlank()) {
-            Text(
-                state.levelGoal,
-                style = MaterialTheme.typography.body2,
-                color = Color(0xFF1CB0F6),
-                modifier = Modifier.padding(bottom = 8.dp),
-            )
+            Text(state.levelGoal, style = MaterialTheme.typography.body2, color = Color(0xFF1CB0F6), modifier = Modifier.padding(bottom = 4.dp))
         }
 
-        // Área visual (objetos contables, balanza, recta, etc.)
         Card(
             shape = RoundedCornerShape(28.dp),
             backgroundColor = Color(0xFFF7F7F7),
-            modifier = Modifier.fillMaxWidth().height(180.dp).qaTag("stage_area"),
+            modifier = if (fillHeight) Modifier.fillMaxWidth().weight(0.42f) else Modifier.fillMaxWidth().height(visualHeight),
         ) {
-            ProceduralVisual(
-                visual = state.visualSpec ?: exercise.visual,
-                onObjectTapped = onObjectTapped,
-                onStageElementTapped = onStageElementTapped,
-            )
+            Box(modifier = Modifier.fillMaxSize().qaTag("stage_area")) {
+                ProceduralVisual(
+                    visual = state.visualSpec ?: exercise.visual,
+                    countedOrdinals = state.objects.filter { it.isCounted }.map { it.ordinal }.toSet(),
+                    onObjectTapped = onObjectTapped,
+                    onStageElementTapped = onStageElementTapped,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
-        // Pizarra de trazo con callbacks de flash rojo y auto-borrado
         TracingCanvas(
             scaffold = exercise.scaffold,
             expectedSymbol = state.currentCondition?.expectedResult ?: exercise.expectedResult,
             clearSignal = viewModel.clearSignal,
             isSingleDigit = state.isSingleDigit,
-            modifier = Modifier.fillMaxWidth().height(260.dp).qaTag("tracing_canvas_box"),
+            showGhostGuide = state.showGhostGuide,
+            modifier = if (fillHeight) Modifier.fillMaxWidth().weight(0.58f).qaTag("tracing_canvas_box") else Modifier.fillMaxWidth().height(canvasHeight).qaTag("tracing_canvas_box"),
             onStrokesChanged = { viewModel.onStrokesChanged(it) },
             onFingerMove = { viewModel.onFingerMove(it) },
             onStrokeEnd = { viewModel.onStrokeEnd(it) },
-            onRedFlash = { /* UI maneja via state.showRedFlash */ },
-            onAutoErase = { /* UI maneja via clearSignal */ },
+            onRedFlash = { },
+            onAutoErase = { },
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Botones principales
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
-            Box(modifier = Modifier.weight(1f)) {
-                HaruButton(
-                    "Limpiar",
-                    { viewModel.clear() },
-                    qaLabel = "btn_clear_canvas",
-                    color = Color(0xFFFF8A80),
-                    fontSize = 16,
-                )
-            }
-            Box(modifier = Modifier.weight(1f)) {
-                HaruButton(
-                    if (state.isEvaluating) "Haru mira…" else "Comprobar",
-                    { /* viewModel.check() - no usado en motor 5 cond */ },
-                    qaLabel = "btn_check_answer",
-                    color = Color(0xFF58CC02),
-                    enabled = !state.isEvaluating,
-                    fontSize = 16,
-                )
-            }
-        }
-
-        // Feedback de resultado
+        // No hay botón "Comprobar" aquí: en single_digit la evaluación es automática al levantar el dedo;
+        // en multi-dígito/fracción el botón único vive en LessonScreen.
         state.result?.let { result ->
             Card(
                 shape = RoundedCornerShape(20.dp),
                 backgroundColor = if (result.correct) Color(0xFFE8F6D8) else Color(0xFFFFF1D6),
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp).qaTag("result_feedback"),
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp).qaTag("result_feedback"),
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(12.dp)) {
                     Text(if (result.correct) "¡Muy bien!" else "Casi, casi…", style = MaterialTheme.typography.h6)
                     Text(result.explanation, style = MaterialTheme.typography.body2)
                     Text(
@@ -133,18 +107,6 @@ fun ExerciseScreen(
                         color = Color(0xFF666666),
                     )
                 }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Botones secundarios
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
-            Box(modifier = Modifier.weight(1f)) {
-                HaruButton("Pista", { viewModel.requestHint() }, color = Color(0xFF1CB0F6), fontSize = 16)
-            }
-            Box(modifier = Modifier.weight(1f)) {
-                HaruButton("Laboratorio", onOpenLab, color = Color(0xFFFFC800), fontSize = 16, qaLabel = "btn_open_lab")
             }
         }
     }
